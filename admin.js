@@ -68,11 +68,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Кнопки в админке
+  // Кнопки
   document.getElementById('adminRefreshBtn')?.addEventListener('click', loadAdminLeads);
   document.getElementById('adminExportBtn')?.addEventListener('click', exportToCSV);
   document.getElementById('adminSearchInput')?.addEventListener('input', renderAdminTable);
-  document.getElementById('adminStatusFilter')?.addEventListener('change', renderAdminTable);
+  
+  // Переключение видов
+  document.getElementById('viewTableBtn')?.addEventListener('click', () => switchView('table'));
+  document.getElementById('viewKanbanBtn')?.addEventListener('click', () => switchView('kanban'));
 });
 
 // ==========================================
@@ -97,23 +100,43 @@ async function loadAdminLeads() {
   
   allLeads = data || [];
   renderAdminTable();
+  renderKanban();
   updateDashboard();
 }
 
 // ==========================================
-// 4. ОТРИСОВКА ТАБЛИЦЫ И ДАШБОРДА
+// 4. ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ
+// ==========================================
+window.switchView = function(view) {
+  const tableView = document.getElementById('tableView');
+  const kanbanView = document.getElementById('kanbanView');
+  const viewTableBtn = document.getElementById('viewTableBtn');
+  const viewKanbanBtn = document.getElementById('viewKanbanBtn');
+
+  if (view === 'table') {
+    tableView.style.display = 'block';
+    kanbanView.style.display = 'none';
+    viewTableBtn.classList.add('active');
+    viewKanbanBtn.classList.remove('active');
+  } else {
+    tableView.style.display = 'none';
+    kanbanView.style.display = 'flex';
+    viewTableBtn.classList.remove('active');
+    viewKanbanBtn.classList.add('active');
+  }
+};
+
+// ==========================================
+// 5. РЕНДЕР ТАБЛИЦЫ И ДАШБОРДА
 // ==========================================
 function renderAdminTable() {
   const body = document.getElementById('adminLeadsBody');
   const searchQuery = document.getElementById('adminSearchInput')?.value.toLowerCase() || '';
-  const statusFilter = document.getElementById('adminStatusFilter')?.value || 'all';
 
   const filtered = allLeads.filter(lead => {
-    const textMatch = (lead.email && lead.email.toLowerCase().includes(searchQuery)) ||
-                      (lead.telegram && lead.telegram.toLowerCase().includes(searchQuery)) ||
-                      (lead.answers?.tasks && lead.answers.tasks.toLowerCase().includes(searchQuery));
-    const statusMatch = statusFilter === 'all' || (lead.status || 'new') === statusFilter;
-    return textMatch && statusMatch;
+    return (lead.email && lead.email.toLowerCase().includes(searchQuery)) ||
+           (lead.telegram && lead.telegram.toLowerCase().includes(searchQuery)) ||
+           (lead.answers?.tasks && lead.answers.tasks.toLowerCase().includes(searchQuery));
   });
 
   if (filtered.length === 0) {
@@ -137,7 +160,7 @@ function renderAdminTable() {
           <option value="done" ${status === 'done' ? 'selected' : ''}>Завершена</option>
         </select>
       </td>
-      <td data-label="Действия"><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="openLeadDetail(${lead.id})">Детали</button></td>
+      <td data-label="Действия"><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="openDrawer(${lead.id})">Детали</button></td>
     `;
     body.appendChild(tr);
   });
@@ -149,15 +172,10 @@ function updateDashboard() {
   const progressCount = allLeads.filter(l => l.status === 'in_progress').length;
   const doneCount = allLeads.filter(l => l.status === 'done').length;
 
-  const statTotal = document.getElementById('statTotal');
-  const statNew = document.getElementById('statNew');
-  const statProgress = document.getElementById('statProgress');
-  const statDone = document.getElementById('statDone');
-
-  if (statTotal) statTotal.textContent = total;
-  if (statNew) statNew.textContent = newCount;
-  if (statProgress) statProgress.textContent = progressCount;
-  if (statDone) statDone.textContent = doneCount;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statNew').textContent = newCount;
+  document.getElementById('statProgress').textContent = progressCount;
+  document.getElementById('statDone').textContent = doneCount;
 
   const badge = document.getElementById('newBadge');
   if (badge) {
@@ -171,55 +189,125 @@ function updateDashboard() {
 }
 
 // ==========================================
-// 5. ВЗАИМОДЕЙСТВИЕ С ЗАЯВКОЙ
+// 6. КАНБАН И DRAG & DROP
 // ==========================================
-window.updateAdminStatus = async function(id, newStatus) {
-  const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', id);
-  if (error) return alert('Ошибка: ' + error.message);
+function renderKanban() {
+  const cols = {
+    'new': document.getElementById('kanban-new'),
+    'in_progress': document.getElementById('kanban-in_progress'),
+    'done': document.getElementById('kanban-done')
+  };
+
+  // Очищаем колонки
+  Object.values(cols).forEach(col => { if(col) col.innerHTML = ''; });
+
+  allLeads.forEach(lead => {
+    const status = lead.status || 'new';
+    if (!cols[status]) return;
+
+    const card = document.createElement('div');
+    card.className = 'kanban-card';
+    card.draggable = true;
+    card.dataset.id = lead.id;
+    
+    // Логика Drag
+    card.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', lead.id);
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+    });
+
+    card.innerHTML = `
+      <div class="kanban-card-title">${(lead.category || '—').toUpperCase()}</div>
+      <div class="kanban-card-info">${lead.answers?.budget || '—'} | ${lead.email || lead.telegram || 'Нет контактов'}</div>
+      <div class="kanban-card-footer">
+        <span class="kanban-card-date">${new Date(lead.created_at).toLocaleDateString('ru-RU')}</span>
+        <button class="kanban-btn" onclick="openDrawer(${lead.id})">Открыть</button>
+      </div>
+    `;
+    cols[status].appendChild(card);
+  });
+}
+
+// Drag & Drop API
+window.allowDrop = function(ev) {
+  ev.preventDefault();
+};
+
+window.drop = async function(ev) {
+  ev.preventDefault();
+  const leadId = ev.dataTransfer.getData('text/plain');
+  const newStatus = ev.currentTarget.dataset.status;
+
+  if (!leadId || !newStatus) return;
+
+  // Обновляем в базе
+  const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', leadId);
   
-  const lead = allLeads.find(l => l.id === id);
+  if (error) return alert('Ошибка обновления статуса');
+
+  // Обновляем локально
+  const lead = allLeads.find(l => l.id == leadId);
   if (lead) lead.status = newStatus;
+
+  // Перерисовываем
+  renderKanban();
+  renderAdminTable();
   updateDashboard();
 };
 
-window.openLeadDetail = function(id) {
+// ==========================================
+// 7. DRAWER (Выезжающая панель)
+// ==========================================
+window.openDrawer = function(id) {
   const lead = allLeads.find(l => l.id === id);
   if (!lead) return;
   currentLeadId = id;
 
-  document.getElementById('detailLeadId').textContent = `#${id}`;
-  document.getElementById('detailCategory').textContent = lead.category || '—';
-  document.getElementById('detailBudget').textContent = lead.answers?.budget || '—';
-  document.getElementById('detailTasks').textContent = lead.answers?.tasks || 'Не указаны';
-  document.getElementById('detailEmail').textContent = lead.email || '—';
-  document.getElementById('detailTelegram').textContent = lead.telegram || '—';
+  document.getElementById('drawerLeadId').textContent = `#${id}`;
+  document.getElementById('drawerCategory').textContent = lead.category || '—';
+  document.getElementById('drawerBudget').textContent = lead.answers?.budget || '—';
+  document.getElementById('drawerTasks').textContent = lead.answers?.tasks || 'Не указаны';
+  
+  document.getElementById('drawerEmail').textContent = lead.email || '—';
+  document.getElementById('drawerTelegram').textContent = lead.telegram || '—';
 
-  const tgBtn = document.getElementById('detailTgBtn');
-  if (tgBtn) {
-    if (lead.telegram) {
-      tgBtn.href = `https://t.me/${lead.telegram.replace('@', '')}`;
-      tgBtn.style.display = 'inline-flex';
-    } else {
-      tgBtn.style.display = 'none';
-    }
+  const tgBtn = document.getElementById('drawerTgBtn');
+  if (lead.telegram) {
+    tgBtn.href = `https://t.me/${lead.telegram.replace('@', '')}`;
+    tgBtn.style.display = 'inline-flex';
+  } else {
+    tgBtn.style.display = 'none';
   }
 
-  document.getElementById('leadDetailModal').style.display = 'flex';
+  const template = `Привет! Спасибо за заявку на KRYO-JAX.\nУстройство: ${lead.category}\nБюджет: ${lead.answers?.budget}\nУточните, пожалуйста, пару деталей:`;
+  document.getElementById('drawerTemplate').value = template;
+
+  document.getElementById('drawerOverlay').style.display = 'block';
+  document.getElementById('leadDrawer').classList.add('open');
 };
 
-window.copyTemplate = function() {
-  const text = `Привет! Спасибо за заявку на KRYO-JAX. Уточните пару деталей:`;
+window.closeDrawer = function() {
+  document.getElementById('drawerOverlay').style.display = 'none';
+  document.getElementById('leadDrawer').classList.remove('open');
+};
+
+window.copyToClipboard = function(elementId) {
+  const text = document.getElementById(elementId).textContent || document.getElementById(elementId).value;
+  if (!text || text === '—') return;
+  
   navigator.clipboard.writeText(text).then(() => {
-    const btn = document.getElementById('copyNotesBtn');
-    if (btn) {
-      btn.textContent = 'Скопировано!';
-      setTimeout(() => btn.textContent = 'Шаблон ответа', 2000);
-    }
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = 'Скопировано!';
+    setTimeout(() => btn.textContent = originalText, 2000);
   });
 };
 
 // ==========================================
-// 6. ЭКСПОРТ В CSV
+// 8. ЭКСПОРТ В CSV
 // ==========================================
 function exportToCSV() {
   if (allLeads.length === 0) return alert('Нет данных для экспорта');
