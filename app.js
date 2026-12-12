@@ -57,33 +57,11 @@ const translations = {
 
 function setLang(lang) {
   localStorage.setItem('kryojax_lang', lang);
-  
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (translations[lang] && translations[lang][key]) {
-      el.textContent = translations[lang][key];
-    }
-  });
-
-  document.querySelectorAll('[data-i18n-html]').forEach(el => {
-    const key = el.getAttribute('data-i18n-html');
-    if (translations[lang] && translations[lang][key]) {
-      el.innerHTML = translations[lang][key];
-    }
-  });
-
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    if (translations[lang] && translations[lang][key]) {
-      el.placeholder = translations[lang][key];
-    }
-  });
-
+  document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key]; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { const key = el.getAttribute('data-i18n-html'); if (translations[lang] && translations[lang][key]) el.innerHTML = translations[lang][key]; });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { const key = el.getAttribute('data-i18n-placeholder'); if (translations[lang] && translations[lang][key]) el.placeholder = translations[lang][key]; });
   document.documentElement.lang = lang;
-  ['en', 'nl', 'ru'].forEach(l => {
-    const btn = document.getElementById('lang-' + l);
-    if (btn) btn.classList.toggle('active', l === lang);
-  });
+  ['en', 'nl', 'ru'].forEach(l => { const btn = document.getElementById('lang-' + l); if (btn) btn.classList.toggle('active', l === lang); });
 }
 
 function setTheme(mode) {
@@ -91,10 +69,7 @@ function setTheme(mode) {
   localStorage.setItem('kryojax_theme', mode);
   const btnKryo = document.getElementById('mode-kryo');
   const btnOver = document.getElementById('mode-overclock');
-  if (btnKryo && btnOver) {
-    btnKryo.classList.toggle('active', mode === 'kryo');
-    btnOver.classList.toggle('active', mode === 'overclock');
-  }
+  if (btnKryo && btnOver) { btnKryo.classList.toggle('active', mode === 'kryo'); btnOver.classList.toggle('active', mode === 'overclock'); }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -106,12 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadReviews() {
       const { data, error } = await supabaseClient.from('reviews').select('*').eq('is_approved', true).order('created_at', { ascending: false }).limit(3);
       if (error || !data) return;
-      
       reviewsList.innerHTML = '';
-      if (data.length === 0) {
-        reviewsList.innerHTML = '<p style="text-align:center; color: var(--text-muted); grid-column: span 3;">Пока нет отзывов. Будьте первым!</p>';
-        return;
-      }
+      if (data.length === 0) { reviewsList.innerHTML = '<p style="text-align:center; color: var(--text-muted); grid-column: span 3;">Пока нет отзывов. Будьте первым!</p>'; return; }
       data.forEach(review => {
         const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
         const card = document.createElement('div');
@@ -126,18 +97,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('leadForm');
   const budgetSelect = document.getElementById('budgetInput');
   const customBudgetInput = document.getElementById('customBudgetInput');
-  
-  if (budgetSelect) {
-    budgetSelect.addEventListener('change', () => {
-      customBudgetInput.style.display = budgetSelect.value === 'custom' ? 'block' : 'none';
-    });
-  }
-
+  if (budgetSelect) { budgetSelect.addEventListener('change', () => { customBudgetInput.style.display = budgetSelect.value === 'custom' ? 'block' : 'none'; }); }
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (isSubmitting) return;
-      
       const formMsg = document.getElementById('formMsg');
       const category = document.getElementById('categorySelect').value;
       const budgetRaw = budgetSelect.value;
@@ -145,19 +109,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = document.getElementById('emailInput').value.trim();
       const telegram = document.getElementById('telegramInput').value.trim();
       const currentLang = localStorage.getItem('kryojax_lang') || 'ru';
-      
       let budgetText = budgetRaw;
       if (budgetRaw === 'custom') budgetText = `€${customBudgetInput.value}`;
-
-      if (!category || !budgetRaw || (!email && !telegram)) {
-        formMsg.textContent = translations[currentLang]['form.err.contact'];
-        formMsg.className = 'form-msg err';
-        return;
-      }
-
+      if (!category || !budgetRaw || (!email && !telegram)) { formMsg.textContent = translations[currentLang]['form.err.contact']; formMsg.className = 'form-msg err'; return; }
       isSubmitting = true;
       document.getElementById('submitBtn').disabled = true;
-
       try {
         await supabaseClient.from('leads').insert([{ category, answers: { budget: budgetText, tasks }, email: email || null, telegram: telegram || null }]);
         formMsg.textContent = translations[currentLang]['form.ok'];
@@ -173,8 +129,5 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-
-  document.getElementById('adminTrigger')?.addEventListener('click', () => {
-    document.getElementById('loginModal').style.display = 'flex';
-  });
+  document.getElementById('adminTrigger')?.addEventListener('click', () => { document.getElementById('loginModal').style.display = 'flex'; });
 });
