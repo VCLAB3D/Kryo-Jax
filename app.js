@@ -4,10 +4,41 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isSubmitting = false;
 
-// СЛОВАРИ ПЕРЕВОДОВ
 const translations = {
+  en: {
+    "bar.mode": "Theme:", "nav.cta": "Pick hardware",
+    "hero.kicker": "KRYO-JAX // HARDWARE TERMINAL",
+    "hero.title": "Cold calculation and <span>maximum</span> power without overpaying",
+    "hero.subtitle": "Direct selection of custom PCs, laptops and smartphones for your tasks and budget.",
+    "hero.cta1": "Start selection", "hero.cta2": "Selection modules",
+    "reviews.title": "Client Reviews", "reviews.subtitle": "Real stories from those who already saved.", "reviews.leaveBtn": "Leave a review",
+    "form.kicker": "JACK IN // REQUEST", "form.title": "Connect to selection",
+    "form.subtitle": "Choose the device type, specify your budget and contact — we'll prepare a configuration.",
+    "form.select": "Choose device type",
+    "form.optPC": "Desktop PC / Build", "form.optLaptop": "Laptop", "form.optPhone": "Smartphone", "form.optCombo": "Complete setup",
+    "form.budgetSelect": "Choose your budget", "form.budgetCustom": "Custom amount",
+    "form.submit": "Send request", "form.err.contact": "Please provide at least Email or Telegram.",
+    "form.ok": "Request sent!", "form.err.db": "Error sending request.",
+    "footer.copyright": "© 2026 KRYO-JAX. Engineering hardware selection."
+  },
+  nl: {
+    "bar.mode": "Thema:", "nav.cta": "Hardware kiezen",
+    "hero.kicker": "KRYO-JAX // HARDWARE TERMINAL",
+    "hero.title": "Koude berekening en <span>maximaal</span> vermogen zonder te veel te betalen",
+    "hero.subtitle": "Directe selectie van custom pc's, laptops en smartphones voor jouw taken en budget.",
+    "hero.cta1": "Start selectie", "hero.cta2": "Selectiemodules",
+    "reviews.title": "Klantreviews", "reviews.subtitle": "Echte verhalen van degenen die al hebben bespaard.", "reviews.leaveBtn": "Laat een review achter",
+    "form.kicker": "JACK IN // REQUEST", "form.title": "Aansluiten bij selectie",
+    "form.subtitle": "Kies het type toestel, geef je budget en contact op — we bereiden een configuratie voor.",
+    "form.select": "Kies type toestel",
+    "form.optPC": "Desktop pc / Build", "form.optLaptop": "Laptop", "form.optPhone": "Smartphone", "form.optCombo": "Complete setup",
+    "form.budgetSelect": "Kies je budget", "form.budgetCustom": "Eigen bedrag",
+    "form.submit": "Verstuur aanvraag", "form.err.contact": "Geef minimaal een E-mail of Telegram op.",
+    "form.ok": "Aanvraag verzonden!", "form.err.db": "Fout bij verzenden.",
+    "footer.copyright": "© 2026 KRYO-JAX. Ingenieursselectie van hardware."
+  },
   ru: {
-    "bar.mode": "Режим:", "nav.online": "Онлайн", "nav.cta": "Подобрать железо",
+    "bar.mode": "Режим:", "nav.cta": "Подобрать железо",
     "hero.kicker": "KRYO-JAX // HARDWARE TERMINAL",
     "hero.title": "Холодный расчет и <span>максимум</span> мощности без переплат",
     "hero.subtitle": "Прямой подбор кастомных ПК, ноутбуков и смартфонов под твои задачи и бюджет.",
@@ -17,11 +48,7 @@ const translations = {
     "form.subtitle": "Выбери тип устройства, укажи бюджет и свой контакт — подготовим конфигурацию.",
     "form.select": "Выбери тип устройства",
     "form.optPC": "Стационарный ПК / Сборка", "form.optLaptop": "Ноутбук", "form.optPhone": "Смартфон", "form.optCombo": "Комплексный сетап",
-    "form.budgetSelect": "Выберите бюджет",
-    "form.budget.100_300": "€100 – €300", "form.budget.300_500": "€300 – €500", "form.budget.500_800": "€500 – €800",
-    "form.budget.800_1200": "€800 – €1 200", "form.budget.1200_2000": "€1 200 – €2 000", "form.budget.2000_5000": "€2 000 – €5 000",
-    "form.budget.5000_10000": "€5 000 – €10 000", "form.budget.10000_50000": "€10 000 – €50 000", "form.budget.50000_200000": "€50 000 – €200 000",
-    "form.budgetCustom": "Своя сумма",
+    "form.budgetSelect": "Выберите бюджет", "form.budgetCustom": "Своя сумма",
     "form.submit": "Отправить запрос", "form.err.contact": "Укажите хотя бы Email или Telegram.",
     "form.ok": "Заявка отправлена!", "form.err.db": "Ошибка отправки.",
     "footer.copyright": "© 2026 KRYO-JAX. Инженерный подбор техники."
@@ -29,30 +56,34 @@ const translations = {
 };
 
 function setLang(lang) {
-  localStorage.setItem('kryojax_lang', 'ru');
+  localStorage.setItem('kryojax_lang', lang);
   
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (translations['ru'] && translations['ru'][key]) {
-      el.textContent = translations['ru'][key];
+    if (translations[lang] && translations[lang][key]) {
+      el.textContent = translations[lang][key];
     }
   });
 
   document.querySelectorAll('[data-i18n-html]').forEach(el => {
     const key = el.getAttribute('data-i18n-html');
-    if (translations['ru'] && translations['ru'][key]) {
-      el.innerHTML = translations['ru'][key];
+    if (translations[lang] && translations[lang][key]) {
+      el.innerHTML = translations[lang][key];
     }
   });
 
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const key = el.getAttribute('data-i18n-placeholder');
-    if (translations['ru'] && translations['ru'][key]) {
-      el.placeholder = translations['ru'][key];
+    if (translations[lang] && translations[lang][key]) {
+      el.placeholder = translations[lang][key];
     }
   });
 
-  document.documentElement.lang = 'ru';
+  document.documentElement.lang = lang;
+  ['en', 'nl', 'ru'].forEach(l => {
+    const btn = document.getElementById('lang-' + l);
+    if (btn) btn.classList.toggle('active', l === lang);
+  });
 }
 
 function setTheme(mode) {
@@ -67,7 +98,7 @@ function setTheme(mode) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  setLang('ru');
+  setLang(localStorage.getItem('kryojax_lang') || 'ru');
   setTheme(localStorage.getItem('kryojax_theme') || 'kryo');
 
   const reviewsList = document.getElementById('reviewsList');
@@ -113,12 +144,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const tasks = document.getElementById('tasksInput').value.trim();
       const email = document.getElementById('emailInput').value.trim();
       const telegram = document.getElementById('telegramInput').value.trim();
+      const currentLang = localStorage.getItem('kryojax_lang') || 'ru';
       
       let budgetText = budgetRaw;
       if (budgetRaw === 'custom') budgetText = `€${customBudgetInput.value}`;
 
       if (!category || !budgetRaw || (!email && !telegram)) {
-        formMsg.textContent = translations['ru']['form.err.contact'];
+        formMsg.textContent = translations[currentLang]['form.err.contact'];
         formMsg.className = 'form-msg err';
         return;
       }
@@ -128,12 +160,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         await supabaseClient.from('leads').insert([{ category, answers: { budget: budgetText, tasks }, email: email || null, telegram: telegram || null }]);
-        formMsg.textContent = translations['ru']['form.ok'];
+        formMsg.textContent = translations[currentLang]['form.ok'];
         formMsg.className = 'form-msg ok';
         form.reset();
         customBudgetInput.style.display = 'none';
       } catch (error) {
-        formMsg.textContent = translations['ru']['form.err.db'];
+        formMsg.textContent = translations[currentLang]['form.err.db'];
         formMsg.className = 'form-msg err';
       } finally {
         isSubmitting = false;
