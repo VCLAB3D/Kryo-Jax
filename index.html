@@ -15,9 +15,13 @@
   <meta name="theme-color" content="#06090e" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   
+  <!-- 9. Оптимизация шрифтов (Space Mono для киберпанк-вайба) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css" />
   
-  <!-- ОБНОВЛЕНА ВЕРСИЯ БИБЛИОТЕКИ SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
 </head>
 <body>
@@ -68,14 +72,16 @@
         </div>
       </div>
 
+      <!-- 5. Анимация "Сканирования" -->
       <div class="reactor-card reveal">
+        <div class="scanner"></div>
         <svg width="120" height="120" viewBox="0 0 64 64" fill="none">
           <polygon points="32,4 57,18 57,46 32,60 7,46 7,18" stroke="currentColor" stroke-width="3" fill="rgba(255,255,255,0.02)" style="color: var(--accent)" />
           <polygon points="32,14 48,23 48,41 32,50 16,41 16,23" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" style="color: var(--accent); opacity: 0.85" />
           <text x="32" y="37" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="800" font-family="monospace" letter-spacing="1">KJ</text>
         </svg>
-        <div style="margin-top: 14px; font-weight: 800; letter-spacing: 0.1em;">KRYO-JAX</div>
-        <div style="font-size: 12px; color: var(--text-muted); font-family: monospace;">NEURAL HARDWARE SELECTION</div>
+        <div style="margin-top: 14px; font-weight: 800; letter-spacing: 0.1em; font-family: 'Space Mono', monospace;">KRYO-JAX</div>
+        <div style="font-size: 12px; color: var(--text-muted); font-family: 'Space Mono', monospace;">NEURAL HARDWARE SELECTION</div>
 
         <div class="reactor-stats">
           <div class="stat-box">
@@ -90,6 +96,7 @@
       </div>
     </section>
 
+    <!-- 6. Hover-эффекты (3D) на карточках -->
     <section id="directions" class="reveal">
       <div class="section-head">
         <h2 data-i18n="directions.title">Selectiemodules</h2>
@@ -168,6 +175,9 @@
         </div>
 
         <form class="form-group" id="leadForm" novalidate>
+          <!-- 8. Honeypot (защита от спама) -->
+          <input type="text" name="website" id="websiteInput" style="display:none !important;" tabindex="-1" autocomplete="off" />
+          
           <select name="category" id="categorySelect" required>
             <option value="" data-i18n="form.select">Kies type toestel</option>
             <option value="pc" data-i18n="form.optPC">Desktop pc / Build</option>
@@ -197,6 +207,11 @@
               <span data-i18n="form.tgBtn">Продублировать в Telegram</span>
             </a>
             <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;" data-i18n="form.tgSub">Нажмите, чтобы открыть чат с готовым сообщением</div>
+            
+            <!-- 3. Кнопка поделиться -->
+            <button type="button" id="shareBtn" class="btn btn-outline" style="margin-top: 15px; width: 100%; font-size: 12px;" data-i18n="form.shareBtn">
+              🔗 Поделиться с другом
+            </button>
           </div>
         </form>
       </div>
@@ -211,6 +226,11 @@
     </footer>
   </main>
 
+  <!-- 4. Кнопка "Наверх" -->
+  <button id="scrollTopBtn" aria-label="Наверх" style="display: none;">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+  </button>
+
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const reveals = document.querySelectorAll('.reveal');
@@ -224,6 +244,19 @@
       }, { threshold: 0.1 });
       
       reveals.forEach(el => observer.observe(el));
+
+      // Логика кнопки "Наверх"
+      const scrollTopBtn = document.getElementById('scrollTopBtn');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+          scrollTopBtn.style.display = 'flex';
+        } else {
+          scrollTopBtn.style.display = 'none';
+        }
+      });
+      scrollTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
   </script>
   
