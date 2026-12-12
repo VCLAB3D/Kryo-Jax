@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRYO-JAX — Admin Panel</title>
+  
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,4 57,18 57,46 32,60 7,46 7,18' fill='none' stroke='%2300e5ff' stroke-width='4'/><text x='32' y='38' text-anchor='middle' fill='%23f1f5f9' font-size='16' font-weight='800' font-family='monospace'>KJ</text></svg>" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+</head>
+<body>
+
+  <!-- ЭКРАН ВХОДА -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="margin-bottom: 20px;">
+        <polygon points="32,4 57,18 57,46 32,60 7,46 7,18" stroke="var(--accent)" stroke-width="3" fill="rgba(255,255,255,0.02)" />
+        <text x="32" y="38" text-anchor="middle" fill="#f1f5f9" font-size="16" font-weight="800" font-family="monospace">KJ</text>
+      </svg>
+      <h2>KRYO-JAX ADMIN</h2>
+      <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 14px;">Вход в панель управления заявками</p>
+      
+      <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Email" required autocomplete="email" />
+        <input type="password" id="loginPassword" placeholder="Пароль" required autocomplete="current-password" />
+        <button type="submit" class="btn btn-primary" id="loginBtn">Войти</button>
+        <div id="loginMsg" class="form-msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ИНТЕРФЕЙС АДМИНКИ -->
+  <div id="adminScreen" class="admin-screen" style="display: none;">
+    
+    <header class="admin-header">
+      <div class="header-left">
+        <span class="logo-text">KRYO-JAX ADMIN</span>
+        <span class="badge" id="totalCount">0 заявок</span>
+      </div>
+      <div class="header-right">
+        <button class="btn-icon" id="refreshBtn" title="Обновить данные">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        </button>
+        <button class="btn-icon" id="exportBtn" title="Экспорт в CSV">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        </button>
+        <button class="btn btn-outline" id="logoutBtn" style="padding: 8px 16px; font-size: 13px;">Выйти</button>
+      </div>
+    </header>
+
+    <!-- ПАНЕЛЬ ФИЛЬТРОВ -->
+    <div class="admin-controls">
+      <input type="text" id="searchInput" placeholder="Поиск по Email, Telegram или задаче..." class="search-input" />
+      
+      <select id="statusFilter" class="filter-select">
+        <option value="all">Все статусы</option>
+        <option value="new">Новые</option>
+        <option value="in_progress">В работе</option>
+        <option value="done">Завершенные</option>
+        <option value="rejected">Отклоненные</option>
+      </select>
+
+      <select id="sortSelect" class="filter-select">
+        <option value="newest">Сначала новые</option>
+        <option value="oldest">Сначала старые</option>
+      </select>
+    </div>
+
+    <!-- ТАБЛИЦА ЗАЯВОК -->
+    <div class="table-container">
+      <div id="loadingIndicator" style="display: none; text-align: center; padding: 40px;">
+        <div class="spinner" style="margin: 0 auto;"></div>
+        <p style="margin-top: 10px; color: var(--text-muted);">Загрузка данных...</p>
+      </div>
+
+      <table id="leadsTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Устройство</th>
+            <th>Бюджет</th>
+            <th>Контакты</th>
+            <th>Статус</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody id="leadsBody">
+          <!-- Строки добавляются через JS -->
+        </tbody>
+      </table>
+
+      <div id="emptyState" style="display: none; text-align: center; padding: 40px; color: var(--text-muted);">
+        Заявок не найдено.
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА -->
+  <div id="modalOverlay" class="modal-overlay" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Детали заявки</h3>
+        <button class="modal-close" id="modalCloseBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-row">
+          <strong>Дата:</strong> <span id="detailDate"></span>
+        </div>
+        <div class="detail-row">
+          <strong>Устройство:</strong> <span id="detailCategory"></span>
+        </div>
+        <div class="detail-row">
+          <strong>Бюджет:</strong> <span id="detailBudget"></span>
+        </div>
+        <div class="detail-row">
+          <strong>Задачи:</strong> <p id="detailTasks" style="margin-top: 5px; background: var(--bg-main); padding: 10px; border-radius: 6px;"></p>
+        </div>
+        <div class="detail-row">
+          <strong>Email:</strong> <span id="detailEmail"></span>
+        </div>
+        <div class="detail-row">
+          <strong>Telegram:</strong> <span id="detailTelegram"></span>
+        </div>
+        
+        <div class="modal-actions">
+          <a href="#" id="modalTgBtn" target="_blank" class="btn btn-telegram" style="padding: 10px; font-size: 13px;">
+            Написать в Telegram
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
