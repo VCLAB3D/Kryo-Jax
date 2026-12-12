@@ -7,6 +7,9 @@ const SUPABASE_KEY = 'sb_publishable_3dbLo6E1IMSvlGQlrVHGtA_Y181pOvB';
 // Инициализация клиента Supabase
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Ваш ник в Telegram для кнопки (БЕЗ собаки @)
+const TELEGRAM_USERNAME = 'Major4ik2024';
+
 // ==========================================
 // 2. СЛОВАРИ ПЕРЕВОДОВ (i18n)
 // ==========================================
@@ -19,18 +22,15 @@ const translations = {
     "nav.process": "Process",
     "nav.order": "Connect",
     "nav.cta": "Pick hardware",
-    
     "hero.kicker": "KRYO-JAX // HARDWARE TERMINAL",
     "hero.title": "Cold calculation and <span>maximum</span> power without overpaying",
     "hero.subtitle": "Direct selection of custom PCs, laptops and smartphones for your tasks and budget. We cut marketing noise, overheating and overpaying for logos.",
     "hero.cta1": "Start selection",
     "hero.cta2": "Selection modules",
-    
     "stats.calc": "Cold calculation",
     "stats.calcSub": "Tests and compatibility",
     "stats.noOverpay": "No overpaying",
     "stats.noOverpaySub": "Only real FPS and efficiency",
-    
     "directions.title": "Selection modules",
     "directions.subtitle": "We pick proven hardware in any class — from pocket devices to heavy builds.",
     "card1.tag": "// 01. HEAVY RIGS",
@@ -51,7 +51,6 @@ const translations = {
     "card3.li1": "Comparison of current models",
     "card3.li2": "Battery and screen analysis",
     "card3.li3": "Memory version recommendations",
-    
     "process.title": "Work protocol",
     "process.subtitle": "Three quick steps from your task to a ready specification.",
     "step1.num": "[ 01 // INPUT ]",
@@ -63,7 +62,6 @@ const translations = {
     "step3.num": "[ 03 // OUTPUT ]",
     "step3.title": "Ready config",
     "step3.desc": "You get a clear breakdown with arguments why this configuration will squeeze the maximum out of the budget.",
-    
     "form.kicker": "JACK IN // REQUEST",
     "form.title": "Connect to selection",
     "form.subtitle": "Choose the device type, specify your budget and contact — we'll prepare a configuration and get in touch.",
@@ -76,10 +74,10 @@ const translations = {
     "form.err.contact": "Please provide at least Email or Telegram.",
     "form.ok": "Request sent! We will contact you shortly.",
     "form.err.db": "Error sending request. Please try again.",
-    
+    "form.tgBtn": "Duplicate in Telegram",
+    "form.tgSub": "Click to open chat with a ready message",
     "footer.copyright": "© 2026 KRYO-JAX. Engineering hardware selection."
   },
-  
   nl: {
     "bar.mode": "Thema:",
     "bar.kryo": "Kryo Ice ❄️",
@@ -88,18 +86,15 @@ const translations = {
     "nav.process": "Werkwijze",
     "nav.order": "Contact",
     "nav.cta": "Hardware kiezen",
-    
     "hero.kicker": "KRYO-JAX // HARDWARE TERMINAL",
     "hero.title": "Koude berekening en <span>maximaal</span> vermogen zonder te veel te betalen",
     "hero.subtitle": "Directe selectie van custom pc's, laptops en smartphones voor jouw taken en budget. We snijden marketingruis, oververhitting en meerprijzen voor logo's weg.",
     "hero.cta1": "Start selectie",
     "hero.cta2": "Selectiemodules",
-    
     "stats.calc": "Koude berekening",
     "stats.calcSub": "Tests en compatibiliteit",
     "stats.noOverpay": "Zonder overbetaling",
     "stats.noOverpaySub": "Alleen echte FPS en efficiëntie",
-    
     "directions.title": "Selectiemodules",
     "directions.subtitle": "We kiezen bewezen hardware in elke klasse — van zakapparaten tot zware builds.",
     "card1.tag": "// 01. HEAVY RIGS",
@@ -120,7 +115,6 @@ const translations = {
     "card3.li1": "Vergelijking van actuele modellen",
     "card3.li2": "Analyse van autonomie en schermen",
     "card3.li3": "Aanbevelingen voor geheugenversies",
-    
     "process.title": "Werkprotocol",
     "process.subtitle": "Drie snelle stappen van jouw taak naar een kant-en-klare specificatie.",
     "step1.num": "[ 01 // INPUT ]",
@@ -132,7 +126,6 @@ const translations = {
     "step3.num": "[ 03 // OUTPUT ]",
     "step3.title": "Kant-en-klare config",
     "step3.desc": "Je krijgt een duidelijke uitleg met argumenten waarom deze configuratie het maximum uit het budget haalt.",
-    
     "form.kicker": "JACK IN // REQUEST",
     "form.title": "Aansluiten bij selectie",
     "form.subtitle": "Kies het type toestel, geef je budget en contact op — we bereiden een configuratie voor en nemen contact op.",
@@ -145,10 +138,10 @@ const translations = {
     "form.err.contact": "Geef minimaal een E-mail of Telegram op.",
     "form.ok": "Aanvraag verzonden! We nemen snel contact met je op.",
     "form.err.db": "Fout bij verzenden. Probeer het opnieuw.",
-    
+    "form.tgBtn": "Дублировать в Telegram",
+    "form.tgSub": "Klik om de chat te openen met een kant-en-klaar bericht",
     "footer.copyright": "© 2026 KRYO-JAX. Ingenieursselectie van hardware."
   },
-  
   ru: {
     "bar.mode": "Режим:",
     "bar.kryo": "Kryo Ice ❄️",
@@ -157,18 +150,15 @@ const translations = {
     "nav.process": "Алгоритм",
     "nav.order": "Подключиться",
     "nav.cta": "Подобрать железо",
-    
     "hero.kicker": "KRYO-JAX // HARDWARE TERMINAL",
     "hero.title": "Холодный расчет и <span>максимум</span> мощности без переплат",
     "hero.subtitle": "Прямой подбор кастомных ПК, ноутбуков и смартфонов под твои задачи и бюджет. Отсекаем маркетинговый шум, перегрев и переплаты за шильдики.",
     "hero.cta1": "Запустить подбор",
     "hero.cta2": "Модули подбора",
-    
     "stats.calc": "Холодный расчёт",
     "stats.calcSub": "Тесты и совместимость",
     "stats.noOverpay": "Без переплат",
     "stats.noOverpaySub": "Только реальный FPS и КПД",
-    
     "directions.title": "Модули подбора",
     "directions.subtitle": "Отбираем проверенное железо в любом классе — от карманных девайсов до тяжелых сборок.",
     "card1.tag": "// 01. HEAVY RIGS",
@@ -189,7 +179,6 @@ const translations = {
     "card3.li1": "Сравнение актуальных моделей",
     "card3.li2": "Анализ автономности и экранов",
     "card3.li3": "Рекомендации по версиям памяти",
-    
     "process.title": "Протокол работы",
     "process.subtitle": "Три быстрых шага от твоей задачи до готовой спецификации.",
     "step1.num": "[ 01 // INPUT ]",
@@ -201,7 +190,6 @@ const translations = {
     "step3.num": "[ 03 // OUTPUT ]",
     "step3.title": "Готовый конфиг",
     "step3.desc": "Получаешь четкий разбор с аргументами, почему именно эта конфигурация выжмет максимум из бюджета.",
-    
     "form.kicker": "JACK IN // REQUEST",
     "form.title": "Подключиться к подбору",
     "form.subtitle": "Выбери тип устройства, укажи бюджет и свой контакт — подготовим конфигурацию и свяжемся с тобой.",
@@ -214,7 +202,8 @@ const translations = {
     "form.err.contact": "Укажите хотя бы Email или Telegram.",
     "form.ok": "Заявка отправлена! Мы свяжемся с вами.",
     "form.err.db": "Ошибка отправки. Попробуйте еще раз.",
-    
+    "form.tgBtn": "Продублировать в Telegram",
+    "form.tgSub": "Нажмите, чтобы открыть чат с готовым сообщением",
     "footer.copyright": "© 2026 KRYO-JAX. Инженерный подбор техники."
   }
 };
@@ -223,10 +212,8 @@ const translations = {
 // 3. ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ЯЗЫКОВ (i18n)
 // ==========================================
 function setLang(lang) {
-  // Сохраняем выбор
   localStorage.setItem('kryojax_lang', lang);
 
-  // Меняем тексты (data-i18n)
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (translations[lang] && translations[lang][key]) {
@@ -234,7 +221,6 @@ function setLang(lang) {
     }
   });
 
-  // Меняем HTML (data-i18n-html) — нужно для тегов <span> в заголовках
   document.querySelectorAll('[data-i18n-html]').forEach(el => {
     const key = el.getAttribute('data-i18n-html');
     if (translations[lang] && translations[lang][key]) {
@@ -242,7 +228,6 @@ function setLang(lang) {
     }
   });
 
-  // Меняем placeholder'ы в полях ввода
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const key = el.getAttribute('data-i18n-placeholder');
     if (translations[lang] && translations[lang][key]) {
@@ -250,10 +235,8 @@ function setLang(lang) {
     }
   });
 
-  // Обновляем атрибут lang в <html>
   document.documentElement.lang = lang;
 
-  // Подсвечиваем активную кнопку языка
   ['en', 'nl', 'ru'].forEach(l => {
     const btn = document.getElementById('lang-' + l);
     if (btn) btn.classList.toggle('active', l === lang);
@@ -271,17 +254,14 @@ function setLang(lang) {
 // 4. ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ТЕМ
 // ==========================================
 function setTheme(mode) {
-  // Применяем класс на body
   if (mode === 'overclock') {
     document.body.classList.add('theme-overclock');
   } else {
     document.body.classList.remove('theme-overclock');
   }
   
-  // Сохраняем выбор
   localStorage.setItem('kryojax_theme', mode);
 
-  // Подсвечиваем активную кнопку темы
   const btnKryo = document.getElementById('mode-kryo');
   const btnOver = document.getElementById('mode-overclock');
   if (btnKryo && btnOver) {
@@ -291,76 +271,106 @@ function setTheme(mode) {
 }
 
 // ==========================================
-// 5. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+// 5. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-  // Восстанавливаем язык (по умолчанию NL)
   const savedLang = localStorage.getItem('kryojax_lang') || 'nl';
   setLang(savedLang);
 
-  // Восстанавливаем тему (по умолчанию kryo)
   const savedTheme = localStorage.getItem('kryojax_theme') || 'kryo';
   setTheme(savedTheme);
 
-  // ==========================================
-  // 6. ОБРАБОТКА ФОРМЫ И ОТПРАВКА В SUPABASE
-  // ==========================================
   const form = document.getElementById('leadForm');
   const formMsg = document.getElementById('formMsg');
+  const successBlock = document.getElementById('successBlock');
+  const tgLink = document.getElementById('tgLink');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText = submitBtn.querySelector('.btn-text');
+  const btnSpinner = document.getElementById('btnSpinner');
 
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      // Получаем текущий язык для сообщений об ошибках
       const currentLang = localStorage.getItem('kryojax_lang') || 'nl';
 
-      // Собираем данные
       const category = document.getElementById('categorySelect').value;
       const budget = document.getElementById('budgetInput').value.trim();
       const tasks = document.getElementById('tasksInput').value.trim();
       const email = document.getElementById('emailInput').value.trim();
       const telegram = document.getElementById('telegramInput').value.trim();
 
-      // Проверка: должен быть хотя бы один контакт
+      // 5. Защита от пустых полей
+      if (!category || !budget) {
+        formMsg.textContent = currentLang === 'ru' ? 'Выберите тип и укажите бюджет.' : 
+                              currentLang === 'nl' ? 'Kies type en budget.' : 'Choose type and budget.';
+        formMsg.className = 'form-msg err';
+        return;
+      }
+
       if (!email && !telegram) {
         formMsg.textContent = translations[currentLang]['form.err.contact'];
         formMsg.className = 'form-msg err';
         return;
       }
 
-      // Блокируем кнопку на время отправки
-      const submitBtn = form.querySelector('button[type="submit"]');
-      const originalBtnText = submitBtn.textContent;
-      submitBtn.textContent = '...';
+      // 3. Блокировка кнопки и спиннер
       submitBtn.disabled = true;
+      btnText.style.display = 'none';
+      btnSpinner.style.display = 'inline-block';
       formMsg.textContent = '';
       formMsg.className = 'form-msg';
+      successBlock.style.display = 'none';
 
-      // Отправляем в Supabase
-      const { data, error } = await supabaseClient
-        .from('leads')
-        .insert([
-          {
-            category: category,
-            answers: { budget: budget, tasks: tasks },
-            email: email || null,
-            telegram: telegram || null
-          }
-        ]);
+      try {
+        // 7. try/catch для запроса в базу
+        const { data, error } = await supabaseClient
+          .from('leads')
+          .insert([
+            {
+              category: category,
+              answers: { budget: budget, tasks: tasks },
+              email: email || null,
+              telegram: telegram || null
+            }
+          ]);
 
-      // Разблокируем кнопку
-      submitBtn.textContent = originalBtnText;
-      submitBtn.disabled = false;
+        if (error) throw error;
 
-      if (error) {
+        // 8. Успех
+        formMsg.textContent = translations[currentLang]['form.ok'];
+        formMsg.className = 'form-msg ok';
+
+        // 1 и 2. Формирование текста и ссылки для Telegram
+        const tgMessage = `Привет! Заявка с сайта KRYO-JAX.\n\n` +
+                          `Устройство: ${category}\n` +
+                          `Бюджет: ${budget}\n` +
+                          (tasks ? `Задачи: ${tasks}\n` : '') +
+                          (email ? `Email: ${email}\n` : '') +
+                          (telegram ? `Telegram: ${telegram}` : '');
+
+        // Кодируем текст для URL
+        const encodedMsg = encodeURIComponent(tgMessage);
+        tgLink.href = `https://t.me/${TELEGRAM_USERNAME}?text=${encodedMsg}`;
+
+        // 4. Показываем кнопку
+        successBlock.style.display = 'block';
+        
+        // 4. Сброс формы через 5 секунд
+        setTimeout(() => {
+          form.reset();
+        }, 5000);
+
+      } catch (error) {
+        // 6. Обработка ошибок
         console.error('Supabase error:', error);
         formMsg.textContent = translations[currentLang]['form.err.db'];
         formMsg.className = 'form-msg err';
-      } else {
-        formMsg.textContent = translations[currentLang]['form.ok'];
-        formMsg.className = 'form-msg ok';
-        form.reset(); // Очищаем форму после успешной отправки
+      } finally {
+        // Возвращаем кнопку в исходное состояние
+        submitBtn.disabled = false;
+        btnText.style.display = 'inline-block';
+        btnSpinner.style.display = 'none';
       }
     });
   }
