@@ -223,7 +223,7 @@ const translations = {
 };
 
 // ==========================================
-// 3. ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ЯЗЫКОВ (i18n)
+// 3. ПЕРЕКЛЮЧЕНИЕ ЯЗЫКОВ И ТЕМ
 // ==========================================
 function setLang(lang) {
   localStorage.setItem('kryojax_lang', lang);
@@ -263,9 +263,6 @@ function setLang(lang) {
   }
 }
 
-// ==========================================
-// 4. ЛОГИКА ПЕРЕКЛЮЧЕНИЯ ТЕМ
-// ==========================================
 function setTheme(mode) {
   if (mode === 'overclock') {
     document.body.classList.add('theme-overclock');
@@ -284,7 +281,7 @@ function setTheme(mode) {
 }
 
 // ==========================================
-// 5. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+// 4. ОСНОВНАЯ ЛОГИКА
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
   const savedLang = localStorage.getItem('kryojax_lang') || 'nl';
@@ -293,6 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedTheme = localStorage.getItem('kryojax_theme') || 'kryo';
   setTheme(savedTheme);
 
+  // --- ЛОГИКА ФОРМЫ ---
   const form = document.getElementById('leadForm');
   const formMsg = document.getElementById('formMsg');
   const successBlock = document.getElementById('successBlock');
@@ -333,33 +331,29 @@ document.addEventListener('DOMContentLoaded', () => {
     if (draft.telegram) document.getElementById('telegramInput').value = draft.telegram;
   }
 
-  if (form) {
-    form.addEventListener('input', () => {
-      const draft = {
-        category: document.getElementById('categorySelect').value,
-        budget: budgetSelect.value,
-        customBudget: customBudgetInput.value,
-        tasks: document.getElementById('tasksInput').value,
-        email: document.getElementById('emailInput').value,
-        telegram: document.getElementById('telegramInput').value
-      };
-      localStorage.setItem('kryojax_draft', JSON.stringify(draft));
-      document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
-    });
-  }
+  form.addEventListener('input', () => {
+    const draft = {
+      category: document.getElementById('categorySelect').value,
+      budget: budgetSelect.value,
+      customBudget: customBudgetInput.value,
+      tasks: document.getElementById('tasksInput').value,
+      email: document.getElementById('emailInput').value,
+      telegram: document.getElementById('telegramInput').value
+    };
+    localStorage.setItem('kryojax_draft', JSON.stringify(draft));
+    document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+  });
 
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      form.reset();
-      customBudgetInput.style.display = 'none';
-      customBudgetInput.required = false;
-      localStorage.removeItem('kryojax_draft');
-      formMsg.textContent = '';
-      formMsg.className = 'form-msg';
-      successBlock.style.display = 'none';
-      document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
-    });
-  }
+  resetBtn.addEventListener('click', () => {
+    form.reset();
+    customBudgetInput.style.display = 'none';
+    customBudgetInput.required = false;
+    localStorage.removeItem('kryojax_draft');
+    formMsg.textContent = '';
+    formMsg.className = 'form-msg';
+    successBlock.style.display = 'none';
+    document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+  });
 
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
@@ -382,162 +376,200 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSubmitting) return;
 
-      if (isSubmitting) return;
+    const currentLang = localStorage.getItem('kryojax_lang') || 'nl';
+    const honeypot = document.getElementById('websiteInput').value;
+    if (honeypot) {
+      formMsg.textContent = translations[currentLang]['form.ok'];
+      formMsg.className = 'form-msg ok';
+      return;
+    }
 
-      const currentLang = localStorage.getItem('kryojax_lang') || 'nl';
+    const categoryEl = document.getElementById('categorySelect');
+    const tasks = document.getElementById('tasksInput').value.trim();
+    let email = document.getElementById('emailInput').value.trim();
+    let telegram = document.getElementById('telegramInput').value.trim();
+    const category = categoryEl.value;
+    const budgetRaw = budgetSelect.value;
+    let budgetText = '';
+    let isValid = true;
 
-      const honeypot = document.getElementById('websiteInput').value;
-      if (honeypot) {
-        formMsg.textContent = translations[currentLang]['form.ok'];
-        formMsg.className = 'form-msg ok';
-        return;
-      }
+    document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+    formMsg.textContent = '';
+    formMsg.className = 'form-msg';
 
-      const categoryEl = document.getElementById('categorySelect');
-      const tasks = document.getElementById('tasksInput').value.trim();
-      let email = document.getElementById('emailInput').value.trim();
-      let telegram = document.getElementById('telegramInput').value.trim();
+    if (!category) {
+      categoryEl.classList.add('input-error');
+      isValid = false;
+    }
 
-      const category = categoryEl.value;
-      const budgetRaw = budgetSelect.value;
-      let budgetText = '';
-      let isValid = true;
-
-      document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
-      formMsg.textContent = '';
-      formMsg.className = 'form-msg';
-
-      if (!category) {
-        categoryEl.classList.add('input-error');
-        isValid = false;
-      }
-
-      if (!budgetRaw) {
-        budgetSelect.classList.add('input-error');
-        isValid = false;
-      } else if (budgetRaw === 'custom') {
-        const customVal = parseFloat(customBudgetInput.value);
-        if (isNaN(customVal) || customVal < 1 || customVal > 200000) {
-          customBudgetInput.classList.add('input-error');
-          formMsg.textContent = translations[currentLang]['form.err.customBudget'];
-          formMsg.className = 'form-msg err';
-          return;
-        }
-        budgetText = `€${customVal}`;
-      } else {
-        budgetText = translations[currentLang][`form.budget.${budgetRaw}`] || budgetRaw;
-      }
-
-      if (!isValid) {
-        formMsg.textContent = translations[currentLang]['form.err.select'];
+    if (!budgetRaw) {
+      budgetSelect.classList.add('input-error');
+      isValid = false;
+    } else if (budgetRaw === 'custom') {
+      const customVal = parseFloat(customBudgetInput.value);
+      if (isNaN(customVal) || customVal < 1 || customVal > 200000) {
+        customBudgetInput.classList.add('input-error');
+        formMsg.textContent = translations[currentLang]['form.err.customBudget'];
         formMsg.className = 'form-msg err';
         return;
       }
+      budgetText = `€${customVal}`;
+    } else {
+      budgetText = translations[currentLang][`form.budget.${budgetRaw}`] || budgetRaw;
+    }
 
-      if (!email && !telegram) {
-        formMsg.textContent = translations[currentLang]['form.err.contact'];
-        formMsg.className = 'form-msg err';
-        document.getElementById('emailInput').classList.add('input-error');
-        document.getElementById('telegramInput').classList.add('input-error');
-        return;
+    if (!isValid) {
+      formMsg.textContent = translations[currentLang]['form.err.select'];
+      formMsg.className = 'form-msg err';
+      return;
+    }
+
+    if (!email && !telegram) {
+      formMsg.textContent = translations[currentLang]['form.err.contact'];
+      formMsg.className = 'form-msg err';
+      document.getElementById('emailInput').classList.add('input-error');
+      document.getElementById('telegramInput').classList.add('input-error');
+      return;
+    }
+
+    if (telegram) {
+      if (telegram.includes('t.me/')) {
+        telegram = '@' + telegram.split('t.me/')[1].split('/')[0].split('?')[0];
+      } else if (!telegram.startsWith('@')) {
+        telegram = '@' + telegram;
       }
+    }
 
-      if (telegram) {
-        if (telegram.includes('t.me/')) {
-          telegram = '@' + telegram.split('t.me/')[1].split('/')[0].split('?')[0];
-        } else if (!telegram.startsWith('@')) {
-          telegram = '@' + telegram;
-        }
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    btnText.style.display = 'none';
+    btnSpinner.style.display = 'inline-block';
+    successBlock.style.display = 'none';
+
+    try {
+      const { data, error } = await supabaseClient
+        .from('leads')
+        .insert([
+          {
+            category: category,
+            answers: { budget: budgetText, tasks: tasks },
+            email: email || null,
+            telegram: telegram || null
+          }
+        ]);
+
+      if (error) throw error;
+
+      formMsg.textContent = translations[currentLang]['form.ok'];
+      formMsg.className = 'form-msg ok';
+
+      const tgMessage = `Привет! Заявка с сайта KRYO-JAX.\n\n` +
+                        `Устройство: ${translations[currentLang][`form.opt${category.charAt(0).toUpperCase() + category.slice(1)}`] || category}\n` +
+                        `Бюджет: ${budgetText}\n` +
+                        (tasks ? `Задачи: ${tasks}\n` : '') +
+                        (email ? `Email: ${email}\n` : '') +
+                        (telegram ? `Telegram: ${telegram}` : '');
+
+      const encodedMsg = encodeURIComponent(tgMessage);
+      tgLink.href = `https://t.me/${TELEGRAM_USERNAME}?text=${encodedMsg}`;
+
+      successBlock.style.display = 'block';
+      
+      localStorage.removeItem('kryojax_draft');
+      
+      setTimeout(() => {
+        form.reset();
+        customBudgetInput.style.display = 'none';
+        isSubmitting = false;
+      }, 5000);
+
+    } catch (error) {
+      console.error('Supabase error:', error);
+      formMsg.textContent = translations[currentLang]['form.err.db'];
+      formMsg.className = 'form-msg err';
+    } finally {
+      submitBtn.disabled = false;
+      btnText.style.display = 'inline-block';
+      btnSpinner.style.display = 'none';
+      if (!successBlock.style.display || successBlock.style.display === 'none') {
+        isSubmitting = false;
       }
+    }
+  });
 
-      isSubmitting = true;
-      submitBtn.disabled = true;
-      btnText.style.display = 'none';
-      btnSpinner.style.display = 'inline-block';
-      successBlock.style.display = 'none';
-
-      try {
-        const { data, error } = await supabaseClient
-          .from('leads')
-          .insert([
-            {
-              category: category,
-              answers: { budget: budgetText, tasks: tasks },
-              email: email || null,
-              telegram: telegram || null
-            }
-          ]);
-
-        if (error) throw error;
-
-        formMsg.textContent = translations[currentLang]['form.ok'];
-        formMsg.className = 'form-msg ok';
-
-        const tgMessage = `Привет! Заявка с сайта KRYO-JAX.\n\n` +
-                          `Устройство: ${translations[currentLang][`form.opt${category.charAt(0).toUpperCase() + category.slice(1)}`] || category}\n` +
-                          `Бюджет: ${budgetText}\n` +
-                          (tasks ? `Задачи: ${tasks}\n` : '') +
-                          (email ? `Email: ${email}\n` : '') +
-                          (telegram ? `Telegram: ${telegram}` : '');
-
-        const encodedMsg = encodeURIComponent(tgMessage);
-        tgLink.href = `https://t.me/${TELEGRAM_USERNAME}?text=${encodedMsg}`;
-
-        successBlock.style.display = 'block';
-        
-        localStorage.removeItem('kryojax_draft');
-        
-        setTimeout(() => {
-          form.reset();
-          customBudgetInput.style.display = 'none';
-          isSubmitting = false;
-        }, 5000);
-
-      } catch (error) {
-        console.error('Supabase error:', error);
-        formMsg.textContent = translations[currentLang]['form.err.db'];
-        formMsg.className = 'form-msg err';
-      } finally {
-        submitBtn.disabled = false;
-        btnText.style.display = 'inline-block';
-        btnSpinner.style.display = 'none';
-        if (!successBlock.style.display || successBlock.style.display === 'none') {
-          isSubmitting = false;
-        }
-      }
-    });
-  }
-
-  // ==========================================
-  // ЛОГИКА СКРЫТОЙ АДМИНКИ
-  // ==========================================
-  const adminLoginForm = document.getElementById('adminLoginForm');
+  // --- ЛОГИКА СКРЫТОЙ АДМИНКИ (ВХОД И РЕГИСТРАЦИЯ) ---
+  const adminAuthForm = document.getElementById('adminAuthForm');
   const adminPanelModal = document.getElementById('adminPanelModal');
-  
-  if (adminLoginForm) {
-    adminLoginForm.addEventListener('submit', async (e) => {
+  let isRegisterMode = false;
+
+  window.switchAuthTab = function(mode) {
+    isRegisterMode = mode === 'register';
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const title = document.getElementById('authModalTitle');
+    const btn = document.getElementById('adminAuthBtn');
+    const msg = document.getElementById('adminLoginMsg');
+
+    msg.textContent = '';
+    msg.className = 'form-msg';
+
+    if (isRegisterMode) {
+      title.textContent = 'Регистрация';
+      btn.textContent = 'Зарегистрироваться';
+      tabRegister.style.borderBottomColor = 'var(--accent)';
+      tabRegister.style.color = 'var(--accent)';
+      tabLogin.style.borderBottomColor = 'transparent';
+      tabLogin.style.color = 'var(--text-muted)';
+    } else {
+      title.textContent = 'Вход в админку';
+      btn.textContent = 'Войти';
+      tabLogin.style.borderBottomColor = 'var(--accent)';
+      tabLogin.style.color = 'var(--accent)';
+      tabRegister.style.borderBottomColor = 'transparent';
+      tabRegister.style.color = 'var(--text-muted)';
+    }
+  };
+
+  if (adminAuthForm) {
+    adminAuthForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('adminEmail').value;
       const password = document.getElementById('adminPassword').value;
-      const btn = document.getElementById('adminLoginBtn');
+      const btn = document.getElementById('adminAuthBtn');
       const msg = document.getElementById('adminLoginMsg');
 
-      btn.textContent = 'Вход...'; btn.disabled = true; msg.textContent = '';
-
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-      if (error) {
+      btn.disabled = true;
+      msg.textContent = '';
+      
+      try {
+        if (isRegisterMode) {
+          btn.textContent = 'Регистрация...';
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) throw error;
+          
+          msg.textContent = 'Успешно! Теперь вы можете войти.';
+          msg.className = 'form-msg ok';
+          setTimeout(() => switchAuthTab('login'), 1500);
+        } else {
+          btn.textContent = 'Вход...';
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          
+          document.getElementById('loginModal').style.display = 'none';
+          adminPanelModal.style.display = 'flex';
+          loadAdminLeads();
+        }
+      } catch (error) {
+        console.error(error);
         msg.textContent = error.message === 'Invalid login credentials' ? 'Неверный email или пароль' : error.message;
         msg.className = 'form-msg err';
-        btn.textContent = 'Войти'; btn.disabled = false;
-      } else {
-        document.getElementById('loginModal').style.display = 'none';
-        adminPanelModal.style.display = 'flex';
-        loadAdminLeads();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
       }
     });
   }
@@ -614,8 +646,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchInput = document.getElementById('adminSearchInput');
   if (searchInput) searchInput.addEventListener('input', renderAdminTable);
   
-  const statusFilter = document.getElementById('adminStatusFilter');
-  if (statusFilter) statusFilter.addEventListener('change', renderAdminTable);
+  const statusFilterEl = document.getElementById('adminStatusFilter');
+  if (statusFilterEl) statusFilterEl.addEventListener('change', renderAdminTable);
 
   window.updateAdminStatus = async function(id, newStatus) {
     const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', id);
