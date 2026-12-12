@@ -50,11 +50,10 @@
       <button id="mode-overclock" onclick="setTheme('overclock')">Overclock ⚡</button>
     </div>
 
-    <!-- HERO (Слева: карточка+текст, Справа: картинка) -->
+    <!-- HERO: Левая колонка (Текст), Правая (Картинка) -->
     <section class="hero-section">
       <!-- ЛЕВАЯ КОЛОНКА -->
       <div class="hero-left">
-        <!-- Анимированная карточка -->
         <div class="reactor-card">
           <div class="scanner"></div>
           <svg width="80" height="80" viewBox="0 0 64 64" fill="none">
@@ -65,7 +64,6 @@
           <div style="margin-top: 10px; font-weight: 800; letter-spacing: 0.1em; font-family: 'Space Mono', monospace;">KRYO-JAX</div>
         </div>
 
-        <!-- Текст и кнопки -->
         <div class="hero-text">
           <span class="kicker" data-i18n="hero.kicker">KRYO-JAX // HARDWARE TERMINAL</span>
           <h1 data-i18n-html="hero.title">Холодный расчет и <span>максимум</span> мощности без переплат</h1>
@@ -144,15 +142,15 @@
           </select>
           <select name="budget" id="budgetInput" required>
             <option value="" data-i18n="form.budgetSelect">Выберите бюджет</option>
-            <option value="100_300">€100 – €300</option>
-            <option value="300_500">€300 – €500</option>
-            <option value="500_800">€500 – €800</option>
-            <option value="800_1200">€800 – €1 200</option>
-            <option value="1200_2000">€1 200 – €2 000</option>
-            <option value="2000_5000">€2 000 – €5 000</option>
-            <option value="5000_10000">€5 000 – €10 000</option>
-            <option value="10000_50000">€10 000 – €50 000</option>
-            <option value="50000_200000">€50 000 – €200 000</option>
+            <option value="100_300" data-i18n="form.budget.100_300">€100 – €300</option>
+            <option value="300_500" data-i18n="form.budget.300_500">€300 – €500</option>
+            <option value="500_800" data-i18n="form.budget.500_800">€500 – €800</option>
+            <option value="800_1200" data-i18n="form.budget.800_1200">€800 – €1 200</option>
+            <option value="1200_2000" data-i18n="form.budget.1200_2000">€1 200 – €2 000</option>
+            <option value="2000_5000" data-i18n="form.budget.2000_5000">€2 000 – €5 000</option>
+            <option value="5000_10000" data-i18n="form.budget.5000_10000">€5 000 – €10 000</option>
+            <option value="10000_50000" data-i18n="form.budget.10000_50000">€10 000 – €50 000</option>
+            <option value="50000_200000" data-i18n="form.budget.50000_200000">€50 000 – €200 000</option>
             <option value="custom" data-i18n="form.budgetCustom">Своя сумма</option>
           </select>
           <input type="number" id="customBudgetInput" placeholder="Введите сумму в €" min="1" max="200000" style="display: none;" />
@@ -176,7 +174,7 @@
     </footer>
   </div>
 
-  <!-- АДМИНКА (Осталась без изменений) -->
+  <!-- АДМИНКА -->
   <div id="adminApp" style="display: none; flex-direction: column; min-height: 100vh; background: var(--bg-main);">
     <header class="admin-header">
       <div class="admin-header-left">
@@ -231,7 +229,7 @@
     </div>
   </div>
 
-  <!-- DRAWER, МОДАЛКИ И СКРИПТЫ (без изменений) -->
+  <!-- DRAWER -->
   <div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
   <div id="leadDrawer" class="drawer">
     <div class="drawer-header">
@@ -254,6 +252,7 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНЫЕ ОКНА -->
   <div id="addLeadModal" class="modal-overlay" style="display: none;">
     <div class="modal-box">
       <div class="modal-header"><h3>Добавить заявку</h3><button class="modal-close" onclick="document.getElementById('addLeadModal').style.display='none'">&times;</button></div>
