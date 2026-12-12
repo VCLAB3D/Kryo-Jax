@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const reviewsList = document.getElementById('reviewsList');
   if (reviewsList) {
     async function loadReviews() {
-      const { data, error } = await supabaseClient.from('reviews').select('*').eq('is_approved', true).order('created_at', { ascending: false }).limit(3);
+      const { data, error } = await supabaseClient.from('reviews').select('id, name, text, rating').eq('is_approved', true).order('created_at', { ascending: false }).limit(3);
       if (error || !data) return;
       reviewsList.innerHTML = '';
       if (data.length === 0) { reviewsList.innerHTML = '<p style="text-align:center; color: var(--text-muted); grid-column: span 3;">Пока нет отзывов. Будьте первым!</p>'; return; }
