@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRYO-JAX — Hardware Selection Terminal</title>
+  <!-- Подключаем наши стили -->
+  <link rel="stylesheet" href="style.css" />
+  <!-- Подключаем Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- Верхняя панель с темами -->
+  <div class="preview-bar">
+    <span data-i18n="bar.mode">Theme:</span>
+    <button id="mode-kryo" class="active" onclick="setTheme('kryo')" data-i18n="bar.kryo">Kryo Ice ❄️</button>
+    <button id="mode-overclock" onclick="setTheme('overclock')" data-i18n="bar.overclock">Overclock ⚡</button>
+  </div>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="#" class="logo">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+          <polygon points="32,4 57,18 57,46 32,60 7,46 7,18" stroke="currentColor" stroke-width="4" style="color: var(--accent)" />
+          <text x="32" y="38" text-anchor="middle" fill="#f1f5f9" font-size="16" font-weight="800" font-family="monospace">KJ</text>
+        </svg>
+        <span class="logo-text">KRYO-JAX</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#directions" data-i18n="nav.directions">Directions</a>
+          <a href="#process" data-i18n="nav.process">Process</a>
+          <a href="#order" data-i18n="nav.order">Connect</a>
+        </nav>
+        
+        <!-- Переключатель языков -->
+        <div class="lang-switch">
+          <button onclick="setLang('en')" id="lang-en">EN</button>
+          <button onclick="setLang('nl')" id="lang-nl" class="active">NL</button>
+          <button onclick="setLang('ru')" id="lang-ru">RU</button>
+        </div>
+        
+        <a href="#order" class="btn btn-primary" data-i18n="nav.cta">Pick hardware</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <span class="kicker" data-i18n="hero.kicker">KRYO-JAX // HARDWARE TERMINAL</span>
+        <h1 data-i18n-html="hero.title">Cold calculation and <span>maximum</span> power without overpaying</h1>
+        <p data-i18n="hero.subtitle">Direct selection of custom PCs, laptops and smartphones for your tasks and budget.</p>
+        <div class="hero-actions">
+          <a href="#order" class="btn btn-primary" data-i18n="hero.cta1">Start selection</a>
+          <a href="#directions" class="btn btn-outline" data-i18n="hero.cta2">Selection modules</a>
+        </div>
+      </div>
+
+      <div class="reactor-card">
+        <svg width="120" height="120" viewBox="0 0 64 64" fill="none">
+          <polygon points="32,4 57,18 57,46 32,60 7,46 7,18" stroke="currentColor" stroke-width="3" fill="rgba(255,255,255,0.02)" style="color: var(--accent)" />
+          <polygon points="32,14 48,23 48,41 32,50 16,41 16,23" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" style="color: var(--accent); opacity: 0.85" />
+          <text x="32" y="37" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="800" font-family="monospace" letter-spacing="1">KJ</text>
+        </svg>
+        <div style="margin-top: 14px; font-weight: 800; letter-spacing: 0.1em;">KRYO-JAX</div>
+        <div style="font-size: 12px; color: var(--text-muted); font-family: monospace;">NEURAL HARDWARE SELECTION</div>
+
+        <div class="reactor-stats">
+          <div class="stat-box">
+            <strong data-i18n="stats.calc">Cold calculation</strong>
+            <span data-i18n="stats.calcSub">Tests and compatibility</span>
+          </div>
+          <div class="stat-box">
+            <strong data-i18n="stats.noOverpay">No overpaying</strong>
+            <span data-i18n="stats.noOverpaySub">Only real FPS and efficiency</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Направления -->
+    <section id="directions">
+      <div class="section-head">
+        <h2 data-i18n="directions.title">Selection modules</h2>
+        <p data-i18n="directions.subtitle">We pick proven hardware in any class.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-tag" data-i18n="card1.tag">// 01. HEAVY RIGS</span>
+          <h3 data-i18n="card1.title">Custom PCs</h3>
+          <p data-i18n="card1.desc">Balanced builds for gaming, rendering, neural networks and streaming.</p>
+          <ul>
+            <li data-i18n="card1.li1">Selection of all components</li>
+            <li data-i18n="card1.li2">Temperature and VRM control</li>
+            <li data-i18n="card1.li3">Current price guidance</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag" data-i18n="card2.tag">// 02. CYBER DECKS</span>
+          <h3 data-i18n="card2.title">Laptops</h3>
+          <p data-i18n="card2.desc">We find models without overheating and dim screens — for code, editing, study.</p>
+          <ul>
+            <li data-i18n="card2.li1">Real battery life and noise</li>
+            <li data-i18n="card2.li2">Matrix and TDP limit checks</li>
+            <li data-i18n="card2.li3">Filtering out bad revisions</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag" data-i18n="card3.tag">// 03. POCKET CHROME</span>
+          <h3 data-i18n="card3.title">Smartphones</h3>
+          <p data-i18n="card3.desc">We pick the best devices by chipsets, cameras and screens.</p>
+          <ul>
+            <li data-i18n="card3.li1">Comparison of current models</li>
+            <li data-i18n="card3.li2">Battery and screen analysis</li>
+            <li data-i18n="card3.li3">Memory version recommendations</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Как работаем -->
+    <section id="process">
+      <div class="section-head">
+        <h2 data-i18n="process.title">Work protocol</h2>
+        <p data-i18n="process.subtitle">Three quick steps from your task to a ready specification.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num" data-i18n="step1.num">[ 01 // INPUT ]</div>
+          <h3 data-i18n="step1.title">Tasks and budget</h3>
+          <p data-i18n="step1.desc">You specify which games, software or daily scenarios the device is for and a comfortable budget.</p>
+        </div>
+        <div class="step">
+          <div class="step-num" data-i18n="step2.num">[ 02 // SCAN ]</div>
+          <h3 data-i18n="step2.title">Analysis and tests</h3>
+          <p data-i18n="step2.desc">We run the market through filters of tests, cooling and reliability, selecting 2–3 optimal options.</p>
+        </div>
+        <div class="step">
+          <div class="step-num" data-i18n="step3.num">[ 03 // OUTPUT ]</div>
+          <h3 data-i18n="step3.title">Ready config</h3>
+          <p data-i18n="step3.desc">You get a clear breakdown with arguments why this configuration will squeeze the maximum out of the budget.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Форма заявки -->
+    <section id="order">
+      <div class="order-box">
+        <div>
+          <span class="kicker" data-i18n="form.kicker">JACK IN // REQUEST</span>
+          <h2 style="font-size: 30px; margin-bottom: 12px;" data-i18n="form.title">Connect to selection</h2>
+          <p style="color: var(--text-muted); font-size: 15px;" data-i18n="form.subtitle">
+            Choose the device type, specify your budget and contact — we'll prepare a configuration.
+          </p>
+        </div>
+
+        <form class="form-group" id="leadForm">
+          <select name="category" id="categorySelect" required>
+            <option value="" data-i18n="form.select">Choose device type</option>
+            <option value="pc" data-i18n="form.optPC">Desktop PC / Build</option>
+            <option value="laptop" data-i18n="form.optLaptop">Laptop</option>
+            <option value="phone" data-i18n="form.optPhone">Smartphone</option>
+            <option value="combo" data-i18n="form.optCombo">Complete setup</option>
+          </select>
+          
+          <input type="text" name="budget" id="budgetInput" placeholder="Budget (e.g. €800)" required />
+          <textarea name="tasks" id="tasksInput" rows="3" placeholder="Tasks for the hardware (games, editing, work, study...)"></textarea>
+          
+          <!-- Поля для контактов -->
+          <input type="email" name="email" id="emailInput" placeholder="Email address (optional)" />
+          <input type="text" name="telegram" id="telegramInput" placeholder="Telegram @username (optional)" />
+          
+          <button type="submit" class="btn btn-primary" data-i18n="form.submit">Send request to KRYO-JAX</button>
+          <div id="formMsg" class="form-msg"></div>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      <div data-i18n="footer.copyright">© 2026 KRYO-JAX. Engineering hardware selection.</div>
+      <div>
+        <span>Email: biznesbelgia@gmail.com</span> | 
+        <span>Telegram: @Major4ik2024</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Подключаем наш JS в самом конце -->
+  <script src="app.js"></script>
+</body>
+</html>
