@@ -1,15 +1,8 @@
-// ==========================================
-// 1. ПЕРЕМЕННЫЕ
-// ==========================================
 let allLeads = [];
 let currentLeadId = null;
 let isRegisterMode = false;
 
-// ==========================================
-// 2. ИНИЦИАЛИЗАЦИЯ И АВТОРИЗАЦИЯ
-// ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
-  // Проверка сессии при загрузке
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session) {
     document.getElementById('mainSite').style.display = 'none';
@@ -17,7 +10,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadAdminLeads();
   }
 
-  // Обработка логина
   const authForm = document.getElementById('adminAuthForm');
   if (authForm) {
     authForm.addEventListener('submit', async (e) => {
@@ -51,21 +43,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Выход
   document.getElementById('adminLogoutBtn')?.addEventListener('click', async () => {
     await supabaseClient.auth.signOut();
     document.getElementById('adminApp').style.display = 'none';
     document.getElementById('mainSite').style.display = 'block';
   });
 
-  // Кнопки
   document.getElementById('adminRefreshBtn')?.addEventListener('click', loadAdminLeads);
   document.getElementById('adminExportBtn')?.addEventListener('click', exportToCSV);
   document.getElementById('adminSearchInput')?.addEventListener('input', renderAdminTable);
   document.getElementById('viewTableBtn')?.addEventListener('click', () => switchView('table'));
   document.getElementById('viewKanbanBtn')?.addEventListener('click', () => switchView('kanban'));
 
-  // Форма добавления заявки
   const addLeadForm = document.getElementById('addLeadForm');
   if (addLeadForm) {
     addLeadForm.addEventListener('submit', async (e) => {
@@ -85,7 +74,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       document.getElementById('addLeadModal').style.display = 'none';
       addLeadForm.reset();
-      loadAdminLeads(); // Перезагружаем
+      loadAdminLeads();
     });
   }
 });
@@ -100,9 +89,6 @@ window.switchAuthTab = function(mode) {
   document.getElementById('tabLogin').style.color = !isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
 };
 
-// ==========================================
-// 3. ЗАГРУЗКА ДАННЫХ
-// ==========================================
 async function loadAdminLeads() {
   const body = document.getElementById('adminLeadsBody');
   body.innerHTML = '<tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr>';
@@ -139,9 +125,6 @@ window.switchView = function(view) {
   }
 };
 
-// ==========================================
-// 4. РЕНДЕР ТАБЛИЦЫ И ДАШБОРДА
-// ==========================================
 function renderAdminTable() {
   const body = document.getElementById('adminLeadsBody');
   const searchQuery = document.getElementById('adminSearchInput')?.value.toLowerCase() || '';
@@ -201,9 +184,6 @@ function updateDashboard() {
   }
 }
 
-// ==========================================
-// 5. КАНБАН (РЕНДЕР, СЧЕТЧИКИ, АВАТАРКИ)
-// ==========================================
 function renderKanban() {
   const cols = {
     'new': document.getElementById('kanban-new'),
@@ -211,7 +191,6 @@ function renderKanban() {
     'done': document.getElementById('kanban-done')
   };
 
-  // Очищаем колонки
   Object.values(cols).forEach(col => { if(col) col.innerHTML = ''; });
 
   let counts = { 'new': 0, 'in_progress': 0, 'done': 0 };
@@ -219,7 +198,6 @@ function renderKanban() {
   allLeads.forEach(lead => {
     let status = lead.status || 'new';
     if (!cols[status]) status = 'new';
-    
     counts[status]++;
 
     const card = document.createElement('div');
@@ -227,16 +205,11 @@ function renderKanban() {
     card.draggable = true;
     card.dataset.id = lead.id;
     
-    // Проверка на "просроченность" (висит больше 3 дней)
     const daysOld = (new Date() - new Date(lead.created_at)) / (1000 * 60 * 60 * 24);
-    if (daysOld > 3 && status !== 'done') {
-      card.classList.add('overdue');
-    }
+    if (daysOld > 3 && status !== 'done') card.classList.add('overdue');
 
-    // Аватарка
     const initial = lead.email ? lead.email[0].toUpperCase() : (lead.telegram ? lead.telegram[1].toUpperCase() : '?');
     
-    // Drag events
     card.addEventListener('dragstart', (e) => {
       e.dataTransfer.setData('text/plain', lead.id);
       card.classList.add('dragging');
@@ -264,7 +237,6 @@ function renderKanban() {
     cols[status].appendChild(card);
   });
 
-  // Обновляем счетчики в шапках
   document.getElementById('count-new').textContent = counts['new'];
   document.getElementById('count-in_progress').textContent = counts['in_progress'];
   document.getElementById('count-done').textContent = counts['done'];
@@ -283,11 +255,9 @@ window.drop = async function(ev) {
 
   if (!leadId || !newStatus) return;
 
-  // Обновляем в базе
   const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', leadId);
   if (error) return alert('Ошибка обновления статуса');
 
-  // Обновляем локально и перерисовываем
   const lead = allLeads.find(l => l.id == leadId);
   if (lead) lead.status = newStatus;
 
@@ -296,17 +266,11 @@ window.drop = async function(ev) {
   updateDashboard();
 };
 
-// ==========================================
-// 6. РУЧНОЕ ДОБАВЛЕНИЕ ЗАЯВКИ
-// ==========================================
 window.openAddLeadModal = function(status) {
   document.getElementById('addLeadStatus').value = status;
   document.getElementById('addLeadModal').style.display = 'flex';
 };
 
-// ==========================================
-// 7. DRAWER И ДЕЙСТВИЯ
-// ==========================================
 window.openDrawer = function(id) {
   const lead = allLeads.find(l => l.id === id);
   if (!lead) return;
@@ -362,9 +326,6 @@ window.updateAdminStatus = async function(id, newStatus) {
   updateDashboard();
 };
 
-// ==========================================
-// 8. ЭКСПОРТ
-// ==========================================
 function exportToCSV() {
   if (allLeads.length === 0) return alert('Нет данных');
   
