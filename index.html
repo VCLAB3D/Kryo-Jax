@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   
-  <!-- 1. SEO -->
   <title>KRYO-JAX — Hardware Selection Terminal</title>
   <meta name="description" content="Directe selectie van custom pc's, laptops en smartphones. Koude berekening en maximaal vermogen zonder te veel te betalen." />
   <meta name="keywords" content="hardware, laptop, pc, smartphone, selectie, België, Oostende" />
@@ -12,22 +11,17 @@
   <meta property="og:description" content="Directe selectie van custom pc's, laptops en smartphones." />
   <meta property="og:type" content="website" />
   
-  <!-- 2. Favicon & 9. Theme Color -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,4 57,18 57,46 32,60 7,46 7,18' fill='none' stroke='%2300e5ff' stroke-width='4'/><text x='32' y='38' text-anchor='middle' fill='%23f1f5f9' font-size='16' font-weight='800' font-family='monospace'>KJ</text></svg>" />
   <meta name="theme-color" content="#06090e" />
-
-  <!-- 10. Preconnect -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   
-  <!-- Наши стили -->
   <link rel="stylesheet" href="style.css" />
   
-  <!-- Supabase JS -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <!-- ОБНОВЛЕНА ВЕРСИЯ БИБЛИОТЕКИ SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
 </head>
 <body>
 
-  <!-- Верхняя панель -->
   <div class="preview-bar">
     <span data-i18n="bar.mode">Thema:</span>
     <button id="mode-kryo" class="active" onclick="setTheme('kryo')" data-i18n="bar.kryo" aria-label="Kryo Ice Theme">Kryo Ice ❄️</button>
@@ -63,7 +57,6 @@
   </header>
 
   <main class="container">
-    <!-- Hero -->
     <section class="hero reveal">
       <div>
         <span class="kicker" data-i18n="hero.kicker">KRYO-JAX // HARDWARE TERMINAL</span>
@@ -97,7 +90,6 @@
       </div>
     </section>
 
-    <!-- Направления -->
     <section id="directions" class="reveal">
       <div class="section-head">
         <h2 data-i18n="directions.title">Selectiemodules</h2>
@@ -140,7 +132,6 @@
       </div>
     </section>
 
-    <!-- Как работаем -->
     <section id="process" class="reveal">
       <div class="section-head">
         <h2 data-i18n="process.title">Werkprotocol</h2>
@@ -166,7 +157,6 @@
       </div>
     </section>
 
-    <!-- Форма заявки -->
     <section id="order" class="reveal">
       <div class="order-box">
         <div>
@@ -177,7 +167,6 @@
           </p>
         </div>
 
-        <!-- 6, 7. Форма с улучшениями -->
         <form class="form-group" id="leadForm" novalidate>
           <select name="category" id="categorySelect" required>
             <option value="" data-i18n="form.select">Kies type toestel</option>
@@ -193,13 +182,11 @@
           <input type="email" name="email" id="emailInput" placeholder="E-mailadres (optioneel)" autocomplete="email" inputmode="email" />
           <input type="text" name="telegram" id="telegramInput" placeholder="Telegram @username (optioneel)" autocomplete="off" inputmode="text" />
           
-          <!-- 5. Кнопка со спиннером -->
           <button type="submit" class="btn btn-primary" id="submitBtn">
             <span class="btn-text" data-i18n="form.submit">Verstuur aanvraag naar KRYO-JAX</span>
             <span class="spinner" id="btnSpinner" style="display: none;"></span>
           </button>
           
-          <!-- 7. Блок успеха и кнопка Telegram -->
           <div id="formMsg" class="form-msg"></div>
           
           <div id="successBlock" style="display: none; margin-top: 10px; text-align: center;">
@@ -224,7 +211,6 @@
     </footer>
   </main>
 
-  <!-- 4. Скрипт для анимации появления -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const reveals = document.querySelectorAll('.reveal');
@@ -241,6 +227,6 @@
     });
   </script>
   
-  <script src="app.js" defer></script>
+  <script src="app.js"></script>
 </body>
 </html>
