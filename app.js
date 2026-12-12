@@ -7,7 +7,7 @@ const SUPABASE_KEY = 'sb_publishable_3dbLo6E1IMSvlGQlrVHGtA_Y181pOvB';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const TELEGRAM_USERNAME = 'Major4ik2024';
 
-let isSubmitting = false; // 5. Защита от двойных кликов
+let isSubmitting = false;
 
 // ==========================================
 // 2. СЛОВАРИ ПЕРЕВОДОВ (i18n)
@@ -68,9 +68,12 @@ const translations = {
     "form.budget.5000_10000": "€5 000 – €10 000",
     "form.budget.10000_50000": "€10 000 – €50 000",
     "form.budget.50000_200000": "€50 000 – €200 000",
+    "form.budgetCustom": "Custom amount (enter manually)",
+    "form.customBudgetPlaceholder": "Enter amount in € (up to 200,000)",
     "form.submit": "Send request",
     "form.err.contact": "Please provide at least Email or Telegram.",
     "form.err.select": "Please choose device type and budget.",
+    "form.err.customBudget": "Please enter a valid amount (€1 - €200,000).",
     "form.ok": "Request sent! We will contact you shortly.",
     "form.err.db": "Error sending request. Please try again.",
     "form.tgBtn": "Duplicate in Telegram",
@@ -134,9 +137,12 @@ const translations = {
     "form.budget.5000_10000": "€5 000 – €10 000",
     "form.budget.10000_50000": "€10 000 – €50 000",
     "form.budget.50000_200000": "€50 000 – €200 000",
+    "form.budgetCustom": "Eigen bedrag (handmatig invoeren)",
+    "form.customBudgetPlaceholder": "Voer bedrag in € in (tot 200.000)",
     "form.submit": "Verstuur aanvraag",
     "form.err.contact": "Geef minimaal een E-mail of Telegram op.",
     "form.err.select": "Kies een type toestel en budget.",
+    "form.err.customBudget": "Voer een geldig bedrag in (€1 - €200.000).",
     "form.ok": "Aanvraag verzonden! We nemen snel contact met je op.",
     "form.err.db": "Fout bij verzenden. Probeer het opnieuw.",
     "form.tgBtn": "Дублировать в Telegram",
@@ -200,9 +206,12 @@ const translations = {
     "form.budget.5000_10000": "€5 000 – €10 000",
     "form.budget.10000_50000": "€10 000 – €50 000",
     "form.budget.50000_200000": "€50 000 – €200 000",
+    "form.budgetCustom": "Своя сумма (ввести вручную)",
+    "form.customBudgetPlaceholder": "Введите сумму в € (до 200 000)",
     "form.submit": "Отправить запрос",
     "form.err.contact": "Укажите хотя бы Email или Telegram.",
     "form.err.select": "Выберите тип устройства и бюджет.",
+    "form.err.customBudget": "Укажите реальную сумму (от €1 до €200 000).",
     "form.ok": "Заявка отправлена! Мы свяжемся с вами.",
     "form.err.db": "Ошибка отправки. Попробуйте еще раз.",
     "form.tgBtn": "Продублировать в Telegram",
@@ -222,12 +231,7 @@ function setLang(lang) {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (translations[lang] && translations[lang][key]) {
-      // Для <option> нужно менять текст, а не HTML
-      if (el.tagName === 'OPTION') {
-        el.textContent = translations[lang][key];
-      } else {
-        el.textContent = translations[lang][key];
-      }
+      el.textContent = translations[lang][key];
     }
   });
 
@@ -298,13 +302,34 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnSpinner = document.getElementById('btnSpinner');
   const shareBtn = document.getElementById('shareBtn');
   const resetBtn = document.getElementById('resetBtn');
+  const budgetSelect = document.getElementById('budgetInput');
+  const customBudgetInput = document.getElementById('customBudgetInput');
 
-  // 4. Восстановление черновика
+  // Логика показа поля для ручного ввода бюджета
+  budgetSelect.addEventListener('change', () => {
+    if (budgetSelect.value === 'custom') {
+      customBudgetInput.style.display = 'block';
+      customBudgetInput.required = true;
+      customBudgetInput.focus();
+    } else {
+      customBudgetInput.style.display = 'none';
+      customBudgetInput.required = false;
+      customBudgetInput.value = ''; // Очищаем при переключении
+    }
+  });
+
+  // Восстановление черновика
   const savedDraft = localStorage.getItem('kryojax_draft');
   if (savedDraft && form) {
     const draft = JSON.parse(savedDraft);
     if (draft.category) document.getElementById('categorySelect').value = draft.category;
-    if (draft.budget) document.getElementById('budgetInput').value = draft.budget;
+    if (draft.budget) {
+      budgetSelect.value = draft.budget;
+      if (draft.budget === 'custom') {
+        customBudgetInput.style.display = 'block';
+        if (draft.customBudget) customBudgetInput.value = draft.customBudget;
+      }
+    }
     if (draft.tasks) document.getElementById('tasksInput').value = draft.tasks;
     if (draft.email) document.getElementById('emailInput').value = draft.email;
     if (draft.telegram) document.getElementById('telegramInput').value = draft.telegram;
@@ -315,22 +340,23 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('input', () => {
       const draft = {
         category: document.getElementById('categorySelect').value,
-        budget: document.getElementById('budgetInput').value,
+        budget: budgetSelect.value,
+        customBudget: customBudgetInput.value,
         tasks: document.getElementById('tasksInput').value,
         email: document.getElementById('emailInput').value,
         telegram: document.getElementById('telegramInput').value
       };
       localStorage.setItem('kryojax_draft', JSON.stringify(draft));
-      
-      // Убираем ошибки при вводе
       document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
     });
   }
 
-  // 6. Кнопка Reset
+  // Кнопка Reset
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       form.reset();
+      customBudgetInput.style.display = 'none';
+      customBudgetInput.required = false;
       localStorage.removeItem('kryojax_draft');
       formMsg.textContent = '';
       formMsg.className = 'form-msg';
@@ -339,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Кнопка "Поделиться"
+  // Кнопка "Поделиться"
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
       const currentLang = localStorage.getItem('kryojax_lang') || 'nl';
@@ -365,11 +391,10 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      if (isSubmitting) return; // 5. Защита от двойных кликов
+      if (isSubmitting) return;
 
       const currentLang = localStorage.getItem('kryojax_lang') || 'nl';
 
-      // 3. Защита от спама (Honeypot)
       const honeypot = document.getElementById('websiteInput').value;
       if (honeypot) {
         formMsg.textContent = translations[currentLang]['form.ok'];
@@ -378,25 +403,45 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const categoryEl = document.getElementById('categorySelect');
-      const budgetEl = document.getElementById('budgetInput');
       const tasks = document.getElementById('tasksInput').value.trim();
       let email = document.getElementById('emailInput').value.trim();
       let telegram = document.getElementById('telegramInput').value.trim();
 
       const category = categoryEl.value;
-      const budgetRaw = budgetEl.value;
+      const budgetRaw = budgetSelect.value;
+      let budgetText = '';
+      let isValid = true;
 
-      // Очистка старых ошибок
       document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
       formMsg.textContent = '';
       formMsg.className = 'form-msg';
 
-      // Валидация селектов
-      if (!category || !budgetRaw) {
+      // Валидация типа устройства
+      if (!category) {
+        categoryEl.classList.add('input-error');
+        isValid = false;
+      }
+
+      // Валидация бюджета
+      if (!budgetRaw) {
+        budgetSelect.classList.add('input-error');
+        isValid = false;
+      } else if (budgetRaw === 'custom') {
+        const customVal = parseFloat(customBudgetInput.value);
+        if (isNaN(customVal) || customVal < 1 || customVal > 200000) {
+          customBudgetInput.classList.add('input-error');
+          formMsg.textContent = translations[currentLang]['form.err.customBudget'];
+          formMsg.className = 'form-msg err';
+          return;
+        }
+        budgetText = `€${customVal}`;
+      } else {
+        budgetText = translations[currentLang][`form.budget.${budgetRaw}`] || budgetRaw;
+      }
+
+      if (!isValid) {
         formMsg.textContent = translations[currentLang]['form.err.select'];
         formMsg.className = 'form-msg err';
-        if (!category) categoryEl.classList.add('input-error');
-        if (!budgetRaw) budgetEl.classList.add('input-error');
         return;
       }
 
@@ -408,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // 2. Умная маска Telegram
+      // Маска Telegram
       if (telegram) {
         if (telegram.includes('t.me/')) {
           telegram = '@' + telegram.split('t.me/')[1].split('/')[0].split('?')[0];
@@ -417,10 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Получаем красивое название бюджета для базы и Telegram
-      const budgetText = translations[currentLang][`form.budget.${budgetRaw}`] || budgetRaw;
-
-      isSubmitting = true; // Блокируем
+      isSubmitting = true;
       submitBtn.disabled = true;
       btnText.style.display = 'none';
       btnSpinner.style.display = 'inline-block';
@@ -432,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
           .insert([
             {
               category: category,
-              answers: { budget: budgetText, tasks: tasks }, // Отправляем красивый текст
+              answers: { budget: budgetText, tasks: tasks },
               email: email || null,
               telegram: telegram || null
             }
@@ -443,7 +485,6 @@ document.addEventListener('DOMContentLoaded', () => {
         formMsg.textContent = translations[currentLang]['form.ok'];
         formMsg.className = 'form-msg ok';
 
-        // 7. Динамический текст Telegram
         const tgMessage = `Привет! Заявка с сайта KRYO-JAX.\n\n` +
                           `Устройство: ${translations[currentLang][`form.opt${category.charAt(0).toUpperCase() + category.slice(1)}`] || category}\n` +
                           `Бюджет: ${budgetText}\n` +
@@ -460,6 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         setTimeout(() => {
           form.reset();
+          customBudgetInput.style.display = 'none';
           isSubmitting = false;
         }, 5000);
 
