@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   
-  <!-- SEO -->
   <title>KRYO-JAX — Hardware Selection Terminal</title>
   <meta name="description" content="Directe selectie van custom pc's, laptops en smartphones." />
   
@@ -53,7 +52,6 @@
     </header>
 
     <main class="container">
-      <!-- HERO -->
       <section class="hero">
         <div>
           <span class="kicker" data-i18n="hero.kicker">KRYO-JAX // HARDWARE TERMINAL</span>
@@ -75,7 +73,6 @@
         </div>
       </section>
 
-      <!-- ОТЗЫВЫ -->
       <section id="reviews">
         <div class="section-head">
           <h2 data-i18n="reviews.title">Отзывы клиентов</h2>
@@ -87,7 +84,6 @@
         </div>
       </section>
 
-      <!-- ФОРМА -->
       <section id="order">
         <div class="order-box">
           <div>
@@ -143,17 +139,15 @@
 
   <!-- АДМИНКА -->
   <div id="adminApp" style="display: none; flex-direction: column; min-height: 100vh; background: var(--bg-main);">
-    <!-- Шапка админки -->
     <header class="admin-header">
       <div class="admin-header-left">
         <h2>KRYO-JAX CRM</h2>
         <span id="newBadge" class="badge-new" style="display: none;">0 новых</span>
       </div>
       <div class="admin-header-right">
-        <!-- Переключатель режимов -->
         <div class="view-switch">
-          <button id="viewTableBtn" class="view-btn active" onclick="switchView('table')">Таблица</button>
-          <button id="viewKanbanBtn" class="view-btn" onclick="switchView('kanban')">Канбан</button>
+          <button id="viewTableBtn" class="view-btn" onclick="switchView('table')">Таблица</button>
+          <button id="viewKanbanBtn" class="view-btn active" onclick="switchView('kanban')">Канбан</button>
         </div>
         <button class="btn-icon" id="adminRefreshBtn" title="Обновить">🔄</button>
         <button class="btn btn-outline" id="adminLogoutBtn">Выйти</button>
@@ -161,7 +155,6 @@
       </div>
     </header>
 
-    <!-- Дашборд -->
     <div class="admin-dashboard">
       <div class="stat-card"><span>Всего заявок</span><strong id="statTotal">0</strong></div>
       <div class="stat-card"><span>Новые</span><strong id="statNew" style="color: #3b82f6;">0</strong></div>
@@ -169,14 +162,13 @@
       <div class="stat-card"><span>Завершено</span><strong id="statDone" style="color: #22c55e;">0</strong></div>
     </div>
 
-    <!-- Панель фильтров -->
     <div class="admin-controls">
       <input type="text" id="adminSearchInput" placeholder="Поиск..." class="search-input" />
       <button class="btn btn-outline" id="adminExportBtn">Экспорт CSV</button>
     </div>
 
     <!-- РЕЖИМ: ТАБЛИЦА -->
-    <div id="tableView" class="table-container">
+    <div id="tableView" class="table-container" style="display: none;">
       <table id="adminLeadsTable">
         <thead>
           <tr>
@@ -193,23 +185,32 @@
     </div>
 
     <!-- РЕЖИМ: КАНБАН -->
-    <div id="kanbanView" class="kanban-container" style="display: none;">
+    <div id="kanbanView" class="kanban-container">
       <div class="kanban-col" data-status="new" ondrop="drop(event)" ondragover="allowDrop(event)">
-        <div class="kanban-header">Новые</div>
+        <div class="kanban-header">
+          <span>Новые <span class="col-count" id="count-new">0</span></span>
+          <button class="btn-icon" onclick="openAddLeadModal('new')" title="Добавить">+</button>
+        </div>
         <div class="kanban-cards" id="kanban-new"></div>
       </div>
       <div class="kanban-col" data-status="in_progress" ondrop="drop(event)" ondragover="allowDrop(event)">
-        <div class="kanban-header">В работе</div>
+        <div class="kanban-header">
+          <span>В работе <span class="col-count" id="count-in_progress">0</span></span>
+          <button class="btn-icon" onclick="openAddLeadModal('in_progress')" title="Добавить">+</button>
+        </div>
         <div class="kanban-cards" id="kanban-in_progress"></div>
       </div>
       <div class="kanban-col" data-status="done" ondrop="drop(event)" ondragover="allowDrop(event)">
-        <div class="kanban-header">Завершено</div>
+        <div class="kanban-header">
+          <span>Завершено <span class="col-count" id="count-done">0</span></span>
+          <button class="btn-icon" onclick="openAddLeadModal('done')" title="Добавить">+</button>
+        </div>
         <div class="kanban-cards" id="kanban-done"></div>
       </div>
     </div>
   </div>
 
-  <!-- DRAWER (Выезжающая панель справа) -->
+  <!-- DRAWER -->
   <div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
   <div id="leadDrawer" class="drawer">
     <div class="drawer-header">
@@ -240,7 +241,32 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНЫЕ ОКНА -->
+  <!-- МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ ЗАЯВКИ -->
+  <div id="addLeadModal" class="modal-overlay" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Добавить заявку</h3>
+        <button class="modal-close" onclick="document.getElementById('addLeadModal').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="addLeadForm" class="form-group">
+          <input type="hidden" id="addLeadStatus" value="new">
+          <select id="addCategory" required>
+            <option value="pc">Desktop PC</option>
+            <option value="laptop">Laptop</option>
+            <option value="phone">Smartphone</option>
+          </select>
+          <input type="text" id="addBudget" placeholder="Бюджет" required>
+          <textarea id="addTasks" rows="2" placeholder="Задачи..."></textarea>
+          <input type="email" id="addEmail" placeholder="Email">
+          <input type="text" id="addTelegram" placeholder="Telegram">
+          <button type="submit" class="btn btn-primary">Создать</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЫЕ ОКНА (Логин, Отзывы) -->
   <div id="loginModal" class="modal-overlay" style="display: none;">
     <div class="modal-box">
       <div class="modal-header">
