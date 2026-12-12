@@ -6,20 +6,18 @@ let currentLeadId = null;
 let isRegisterMode = false;
 
 // ==========================================
-// 2. ПРОВЕРКА СЕССИИ ПРИ ЗАГРУЗКЕ (Авто-вход)
+// 2. ИНИЦИАЛИЗАЦИЯ И АВТОРИЗАЦИЯ
 // ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
-  // Проверяем, есть ли активная сессия в Supabase
+  // Проверка сессии при загрузке
   const { data: { session } } = await supabaseClient.auth.getSession();
-  
   if (session) {
-    // Если сессия есть, сразу открываем админку
     document.getElementById('mainSite').style.display = 'none';
     document.getElementById('adminApp').style.display = 'flex';
     loadAdminLeads();
   }
 
-  // Обработка формы входа
+  // Обработка логина
   const authForm = document.getElementById('adminAuthForm');
   if (authForm) {
     authForm.addEventListener('submit', async (e) => {
@@ -35,15 +33,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (isRegisterMode) {
           const { error } = await supabaseClient.auth.signUp({ email, password });
           if (error) throw error;
-          msg.textContent = 'Успешно! Теперь вы можете войти.';
+          msg.textContent = 'Успешно! Войдите.';
           msg.className = 'form-msg ok';
           setTimeout(() => switchAuthTab('login'), 1500);
         } else {
           const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
           document.getElementById('loginModal').style.display = 'none';
-          
-          // Открываем админку после входа
           document.getElementById('mainSite').style.display = 'none';
           document.getElementById('adminApp').style.display = 'flex';
           loadAdminLeads();
@@ -55,15 +51,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Кнопка Выход
-  const logoutBtn = document.getElementById('adminLogoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', async () => {
-      await supabaseClient.auth.signOut();
-      document.getElementById('adminApp').style.display = 'none';
-      document.getElementById('mainSite').style.display = 'block';
-    });
-  }
+  // Выход
+  document.getElementById('adminLogoutBtn')?.addEventListener('click', async () => {
+    await supabaseClient.auth.signOut();
+    document.getElementById('adminApp').style.display = 'none';
+    document.getElementById('mainSite').style.display = 'block';
+  });
 
   // Кнопки
   document.getElementById('adminRefreshBtn')?.addEventListener('click', loadAdminLeads);
@@ -71,31 +64,44 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('adminSearchInput')?.addEventListener('input', renderAdminTable);
   document.getElementById('viewTableBtn')?.addEventListener('click', () => switchView('table'));
   document.getElementById('viewKanbanBtn')?.addEventListener('click', () => switchView('kanban'));
+
+  // Форма добавления заявки
+  const addLeadForm = document.getElementById('addLeadForm');
+  if (addLeadForm) {
+    addLeadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('addLeadStatus').value;
+      const category = document.getElementById('addCategory').value;
+      const budget = document.getElementById('addBudget').value;
+      const tasks = document.getElementById('addTasks').value;
+      const email = document.getElementById('addEmail').value;
+      const telegram = document.getElementById('addTelegram').value;
+
+      const { error } = await supabaseClient.from('leads').insert([{
+        category, answers: { budget, tasks }, email, telegram, status
+      }]);
+
+      if (error) return alert('Ошибка: ' + error.message);
+
+      document.getElementById('addLeadModal').style.display = 'none';
+      addLeadForm.reset();
+      loadAdminLeads(); // Перезагружаем
+    });
+  }
 });
 
-// ==========================================
-// 3. ПЕРЕКЛЮЧЕНИЕ ВХОДА/РЕГИСТРАЦИИ
-// ==========================================
 window.switchAuthTab = function(mode) {
   isRegisterMode = mode === 'register';
-  const title = document.getElementById('authModalTitle');
-  const btn = document.getElementById('adminAuthBtn');
-  const tabLogin = document.getElementById('tabLogin');
-  const tabRegister = document.getElementById('tabRegister');
-
-  if (title) title.textContent = isRegisterMode ? 'Регистрация' : 'Вход в админку';
-  if (btn) btn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
-  
-  if (tabRegister && tabLogin) {
-    tabRegister.style.borderBottomColor = isRegisterMode ? 'var(--accent)' : 'transparent';
-    tabRegister.style.color = isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
-    tabLogin.style.borderBottomColor = !isRegisterMode ? 'var(--accent)' : 'transparent';
-    tabLogin.style.color = !isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
-  }
+  document.getElementById('authModalTitle').textContent = isRegisterMode ? 'Регистрация' : 'Вход';
+  document.getElementById('adminAuthBtn').textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
+  document.getElementById('tabRegister').style.borderBottomColor = isRegisterMode ? 'var(--accent)' : 'transparent';
+  document.getElementById('tabRegister').style.color = isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
+  document.getElementById('tabLogin').style.borderBottomColor = !isRegisterMode ? 'var(--accent)' : 'transparent';
+  document.getElementById('tabLogin').style.color = !isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
 };
 
 // ==========================================
-// 4. ЗАГРУЗКА И РЕНДЕР
+// 3. ЗАГРУЗКА ДАННЫХ
 // ==========================================
 async function loadAdminLeads() {
   const body = document.getElementById('adminLeadsBody');
@@ -133,6 +139,9 @@ window.switchView = function(view) {
   }
 };
 
+// ==========================================
+// 4. РЕНДЕР ТАБЛИЦЫ И ДАШБОРДА
+// ==========================================
 function renderAdminTable() {
   const body = document.getElementById('adminLeadsBody');
   const searchQuery = document.getElementById('adminSearchInput')?.value.toLowerCase() || '';
@@ -170,8 +179,30 @@ function renderAdminTable() {
   });
 }
 
+function updateDashboard() {
+  const total = allLeads.length;
+  const newCount = allLeads.filter(l => !l.status || l.status === 'new').length;
+  const progressCount = allLeads.filter(l => l.status === 'in_progress').length;
+  const doneCount = allLeads.filter(l => l.status === 'done').length;
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statNew').textContent = newCount;
+  document.getElementById('statProgress').textContent = progressCount;
+  document.getElementById('statDone').textContent = doneCount;
+
+  const badge = document.getElementById('newBadge');
+  if (badge) {
+    if (newCount > 0) {
+      badge.textContent = `${newCount} новых`;
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+}
+
 // ==========================================
-// 5. КАНБАН И DRAG & DROP
+// 5. КАНБАН (РЕНДЕР, СЧЕТЧИКИ, АВАТАРКИ)
 // ==========================================
 function renderKanban() {
   const cols = {
@@ -180,29 +211,51 @@ function renderKanban() {
     'done': document.getElementById('kanban-done')
   };
 
+  // Очищаем колонки
   Object.values(cols).forEach(col => { if(col) col.innerHTML = ''; });
+
+  let counts = { 'new': 0, 'in_progress': 0, 'done': 0 };
 
   allLeads.forEach(lead => {
     let status = lead.status || 'new';
-    if (status !== 'new' && status !== 'in_progress' && status !== 'done') status = 'new'; // Защита от пустых статусов
-    if (!cols[status]) return;
+    if (!cols[status]) status = 'new';
+    
+    counts[status]++;
 
     const card = document.createElement('div');
     card.className = 'kanban-card';
     card.draggable = true;
     card.dataset.id = lead.id;
     
+    // Проверка на "просроченность" (висит больше 3 дней)
+    const daysOld = (new Date() - new Date(lead.created_at)) / (1000 * 60 * 60 * 24);
+    if (daysOld > 3 && status !== 'done') {
+      card.classList.add('overdue');
+    }
+
+    // Аватарка
+    const initial = lead.email ? lead.email[0].toUpperCase() : (lead.telegram ? lead.telegram[1].toUpperCase() : '?');
+    
+    // Drag events
     card.addEventListener('dragstart', (e) => {
       e.dataTransfer.setData('text/plain', lead.id);
       card.classList.add('dragging');
     });
     card.addEventListener('dragend', () => {
       card.classList.remove('dragging');
+      document.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drag-over'));
     });
 
     card.innerHTML = `
-      <div class="kanban-card-title">${(lead.category || '—').toUpperCase()}</div>
-      <div class="kanban-card-info">${lead.answers?.budget || '—'} | ${lead.email || lead.telegram || 'Нет контактов'}</div>
+      <div class="kanban-card-header">
+        <div class="kanban-avatar">${initial}</div>
+        <div class="kanban-budget">${lead.answers?.budget || '—'}</div>
+      </div>
+      <div class="kanban-category">${(lead.category || '—').toUpperCase()}</div>
+      <div class="kanban-card-info">
+        ${lead.email ? `<span class="kanban-tag">✉️ ${lead.email.substring(0, 15)}...</span>` : ''}
+        ${lead.telegram ? `<span class="kanban-tag">✈️ ${lead.telegram}</span>` : ''}
+      </div>
       <div class="kanban-card-footer">
         <span class="kanban-card-date">${new Date(lead.created_at).toLocaleDateString('ru-RU')}</span>
         <button class="kanban-btn" onclick="openDrawer(${lead.id})">Открыть</button>
@@ -210,14 +263,21 @@ function renderKanban() {
     `;
     cols[status].appendChild(card);
   });
+
+  // Обновляем счетчики в шапках
+  document.getElementById('count-new').textContent = counts['new'];
+  document.getElementById('count-in_progress').textContent = counts['in_progress'];
+  document.getElementById('count-done').textContent = counts['done'];
 }
 
 window.allowDrop = function(ev) {
   ev.preventDefault();
+  ev.currentTarget.classList.add('drag-over');
 };
 
 window.drop = async function(ev) {
   ev.preventDefault();
+  ev.currentTarget.classList.remove('drag-over');
   const leadId = ev.dataTransfer.getData('text/plain');
   const newStatus = ev.currentTarget.dataset.status;
 
@@ -227,7 +287,7 @@ window.drop = async function(ev) {
   const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', leadId);
   if (error) return alert('Ошибка обновления статуса');
 
-  // Обновляем локально
+  // Обновляем локально и перерисовываем
   const lead = allLeads.find(l => l.id == leadId);
   if (lead) lead.status = newStatus;
 
@@ -237,7 +297,15 @@ window.drop = async function(ev) {
 };
 
 // ==========================================
-// 6. DRAWER (Выезжающая панель)
+// 6. РУЧНОЕ ДОБАВЛЕНИЕ ЗАЯВКИ
+// ==========================================
+window.openAddLeadModal = function(status) {
+  document.getElementById('addLeadStatus').value = status;
+  document.getElementById('addLeadModal').style.display = 'flex';
+};
+
+// ==========================================
+// 7. DRAWER И ДЕЙСТВИЯ
 // ==========================================
 window.openDrawer = function(id) {
   const lead = allLeads.find(l => l.id === id);
@@ -248,7 +316,6 @@ window.openDrawer = function(id) {
   document.getElementById('drawerCategory').textContent = lead.category || '—';
   document.getElementById('drawerBudget').textContent = lead.answers?.budget || '—';
   document.getElementById('drawerTasks').textContent = lead.answers?.tasks || 'Не указаны';
-  
   document.getElementById('drawerEmail').textContent = lead.email || '—';
   document.getElementById('drawerTelegram').textContent = lead.telegram || '—';
 
@@ -284,11 +351,22 @@ window.copyToClipboard = function(elementId) {
   });
 };
 
+window.updateAdminStatus = async function(id, newStatus) {
+  const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', id);
+  if (error) return alert('Ошибка: ' + error.message);
+  
+  const lead = allLeads.find(l => l.id === id);
+  if (lead) lead.status = newStatus;
+  
+  renderKanban();
+  updateDashboard();
+};
+
 // ==========================================
-// 7. ЭКСПОРТ В CSV
+// 8. ЭКСПОРТ
 // ==========================================
 function exportToCSV() {
-  if (allLeads.length === 0) return alert('Нет данных для экспорта');
+  if (allLeads.length === 0) return alert('Нет данных');
   
   const headers = ['Дата', 'Устройство', 'Бюджет', 'Задачи', 'Email', 'Telegram', 'Статус'];
   const rows = allLeads.map(lead => [
@@ -309,20 +387,6 @@ function exportToCSV() {
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a'); 
   link.href = URL.createObjectURL(blob); 
-  link.download = `kryojax_leads_${new Date().toISOString().split('T')[0]}.csv`; 
+  link.download = `kryojax_leads.csv`; 
   link.click();
 }
-
-// ==========================================
-// 8. ОБНОВЛЕНИЕ СТАТУСА ИЗ ТАБЛИЦЫ
-// ==========================================
-window.updateAdminStatus = async function(id, newStatus) {
-  const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', id);
-  if (error) return alert('Ошибка: ' + error.message);
-  
-  const lead = allLeads.find(l => l.id === id);
-  if (lead) lead.status = newStatus;
-  
-  renderKanban();
-  updateDashboard();
-};
