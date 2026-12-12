@@ -48,7 +48,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   outline-offset: 3px;
 }
 
-/* Верхняя панель */
+/* Верхняя панель сайта */
 .preview-bar {
   background: #04060a; border-bottom: 1px solid var(--border); padding: 10px 20px;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
