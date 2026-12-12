@@ -1,15 +1,9 @@
-// ==========================================
-// 1. НАСТРОЙКИ SUPABASE
-// ==========================================
 const SUPABASE_URL = 'https://gkxkuzduoceuqziylexb.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3dbLo6E1IMSvlGQlrVHGtA_Y181pOvB';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isSubmitting = false;
 
-// ==========================================
-// 2. СЛОВАРИ ПЕРЕВОДОВ (i18n)
-// ==========================================
 const translations = {
   en: {
     "bar.mode": "Theme:", "nav.online": "Online", "nav.cta": "Pick hardware",
@@ -88,33 +82,20 @@ const translations = {
   }
 };
 
-// ==========================================
-// 3. ПЕРЕКЛЮЧЕНИЕ ЯЗЫКОВ И ТЕМ
-// ==========================================
 function setLang(lang) {
   localStorage.setItem('kryojax_lang', lang);
-  
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (translations[lang] && translations[lang][key]) {
-      el.textContent = translations[lang][key];
-    }
+    if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
   });
-  
   document.querySelectorAll('[data-i18n-html]').forEach(el => {
     const key = el.getAttribute('data-i18n-html');
-    if (translations[lang] && translations[lang][key]) {
-      el.innerHTML = translations[lang][key];
-    }
+    if (translations[lang] && translations[lang][key]) el.innerHTML = translations[lang][key];
   });
-
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const key = el.getAttribute('data-i18n-placeholder');
-    if (translations[lang] && translations[lang][key]) {
-      el.placeholder = translations[lang][key];
-    }
+    if (translations[lang] && translations[lang][key]) el.placeholder = translations[lang][key];
   });
-  
   document.documentElement.lang = lang;
   ['en', 'nl', 'ru'].forEach(l => {
     const btn = document.getElementById('lang-' + l);
@@ -133,14 +114,10 @@ function setTheme(mode) {
   }
 }
 
-// ==========================================
-// 4. ЛОГИКА САЙТА (ФОРМА И ОТЗЫВЫ)
-// ==========================================
 document.addEventListener('DOMContentLoaded', () => {
   setLang(localStorage.getItem('kryojax_lang') || 'nl');
   setTheme(localStorage.getItem('kryojax_theme') || 'kryo');
 
-  // --- ОТЗЫВЫ ---
   const reviewsList = document.getElementById('reviewsList');
   const openReviewFormBtn = document.getElementById('openReviewFormBtn');
   const reviewModal = document.getElementById('reviewModal');
@@ -156,28 +133,17 @@ document.addEventListener('DOMContentLoaded', () => {
         reviewsList.innerHTML = '<p style="text-align:center; color: var(--text-muted); grid-column: span 3;">Пока нет отзывов. Будьте первым!</p>';
         return;
       }
-
       data.forEach(review => {
         const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
         const card = document.createElement('div');
         card.className = 'review-card';
-        card.innerHTML = `
-          <div>
-            <div class="stars">${stars}</div>
-            <p class="review-text">«${review.text}»</p>
-          </div>
-          <div class="review-author">— ${review.name}</div>
-        `;
+        card.innerHTML = `<div><div class="stars">${stars}</div><p class="review-text">«${review.text}»</p></div><div class="review-author">— ${review.name}</div>`;
         reviewsList.appendChild(card);
       });
     }
     loadReviews();
 
-    if (openReviewFormBtn) {
-      openReviewFormBtn.addEventListener('click', () => {
-        reviewModal.style.display = 'flex';
-      });
-    }
+    if (openReviewFormBtn) openReviewFormBtn.addEventListener('click', () => { reviewModal.style.display = 'flex'; });
 
     if (reviewForm) {
       reviewForm.addEventListener('submit', async (e) => {
@@ -190,27 +156,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         btn.disabled = true;
         msg.textContent = 'Отправка...';
-
         const { error } = await supabaseClient.from('reviews').insert([{ name, text, rating }]);
 
-        if (error) {
-          msg.textContent = 'Ошибка: ' + error.message;
-          msg.className = 'form-msg err';
-        } else {
-          msg.textContent = 'Спасибо! Отзыв на модерации.';
-          msg.className = 'form-msg ok';
-          reviewForm.reset();
-          setTimeout(() => {
-            reviewModal.style.display = 'none';
-            msg.textContent = '';
-          }, 2000);
-        }
+        if (error) { msg.textContent = 'Ошибка: ' + error.message; msg.className = 'form-msg err'; } 
+        else { msg.textContent = 'Спасибо! Отзыв на модерации.'; msg.className = 'form-msg ok'; reviewForm.reset(); setTimeout(() => { reviewModal.style.display = 'none'; msg.textContent = ''; }, 2000); }
         btn.disabled = false;
       });
     }
   }
 
-  // --- ФОРМА ЗАЯВКИ ---
   const form = document.getElementById('leadForm');
   const budgetSelect = document.getElementById('budgetInput');
   const customBudgetInput = document.getElementById('customBudgetInput');
@@ -247,9 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('submitBtn').disabled = true;
 
       try {
-        await supabaseClient.from('leads').insert([{
-          category, answers: { budget: budgetText, tasks }, email: email || null, telegram: telegram || null
-        }]);
+        await supabaseClient.from('leads').insert([{ category, answers: { budget: budgetText, tasks }, email: email || null, telegram: telegram || null }]);
         formMsg.textContent = translations[currentLang]['form.ok'];
         formMsg.className = 'form-msg ok';
         form.reset();
@@ -264,7 +216,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Открытие модалки админа
   document.getElementById('adminTrigger')?.addEventListener('click', () => {
     document.getElementById('loginModal').style.display = 'flex';
   });
