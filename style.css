@@ -69,7 +69,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero-image-container {
   position: absolute !important;
   top: 0 !important;
-  right: 0 !important; /* Жестко к правому краю */
+  right: 0 !important;
   width: 60% !important;
   z-index: 1;
   pointer-events: none;
