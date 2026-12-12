@@ -242,7 +242,6 @@ function setLang(lang) {
     if (btn) btn.classList.toggle('active', l === lang);
   });
 
-  // Очищаем сообщение формы при смене языка
   const formMsg = document.getElementById('formMsg');
   if (formMsg) {
     formMsg.textContent = '';
@@ -300,7 +299,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = document.getElementById('emailInput').value.trim();
       const telegram = document.getElementById('telegramInput').value.trim();
 
-      // 5. Защита от пустых полей
       if (!category || !budget) {
         formMsg.textContent = currentLang === 'ru' ? 'Выберите тип и укажите бюджет.' : 
                               currentLang === 'nl' ? 'Kies type en budget.' : 'Choose type and budget.';
@@ -314,7 +312,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // 3. Блокировка кнопки и спиннер
       submitBtn.disabled = true;
       btnText.style.display = 'none';
       btnSpinner.style.display = 'inline-block';
@@ -323,7 +320,6 @@ document.addEventListener('DOMContentLoaded', () => {
       successBlock.style.display = 'none';
 
       try {
-        // 7. try/catch для запроса в базу
         const { data, error } = await supabaseClient
           .from('leads')
           .insert([
@@ -337,11 +333,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (error) throw error;
 
-        // 8. Успех
         formMsg.textContent = translations[currentLang]['form.ok'];
         formMsg.className = 'form-msg ok';
 
-        // 1 и 2. Формирование текста и ссылки для Telegram
         const tgMessage = `Привет! Заявка с сайта KRYO-JAX.\n\n` +
                           `Устройство: ${category}\n` +
                           `Бюджет: ${budget}\n` +
@@ -349,25 +343,20 @@ document.addEventListener('DOMContentLoaded', () => {
                           (email ? `Email: ${email}\n` : '') +
                           (telegram ? `Telegram: ${telegram}` : '');
 
-        // Кодируем текст для URL
         const encodedMsg = encodeURIComponent(tgMessage);
         tgLink.href = `https://t.me/${TELEGRAM_USERNAME}?text=${encodedMsg}`;
 
-        // 4. Показываем кнопку
         successBlock.style.display = 'block';
         
-        // 4. Сброс формы через 5 секунд
         setTimeout(() => {
           form.reset();
         }, 5000);
 
       } catch (error) {
-        // 6. Обработка ошибок
         console.error('Supabase error:', error);
         formMsg.textContent = translations[currentLang]['form.err.db'];
         formMsg.className = 'form-msg err';
       } finally {
-        // Возвращаем кнопку в исходное состояние
         submitBtn.disabled = false;
         btnText.style.display = 'inline-block';
         btnSpinner.style.display = 'none';
