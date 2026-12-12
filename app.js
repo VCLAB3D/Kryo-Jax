@@ -129,5 +129,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-  document.getElementById('adminTrigger')?.addEventListener('click', () => { document.getElementById('loginModal').style.display = 'flex'; });
+
+  document.getElementById('adminTrigger')?.addEventListener('click', () => {
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        document.getElementById('mainSite').style.display = 'none';
+        document.getElementById('adminApp').style.display = 'flex';
+        loadAdminLeads();
+      } else {
+        document.getElementById('loginModal').style.display = 'flex';
+      }
+    });
+  });
 });
