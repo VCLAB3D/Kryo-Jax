@@ -76,6 +76,9 @@ const translations = {
     "form.err.db": "Error sending request. Please try again.",
     "form.tgBtn": "Duplicate in Telegram",
     "form.tgSub": "Click to open chat with a ready message",
+    "form.shareBtn": "🔗 Share with a friend",
+    "form.shareOk": "Link copied to clipboard!",
+    "form.err.budget": "Please enter a valid amount (€1 - €200,000).",
     "footer.copyright": "© 2026 KRYO-JAX. Engineering hardware selection."
   },
   nl: {
@@ -140,6 +143,9 @@ const translations = {
     "form.err.db": "Fout bij verzenden. Probeer het opnieuw.",
     "form.tgBtn": "Дублировать в Telegram",
     "form.tgSub": "Klik om de chat te openen met een kant-en-klaar bericht",
+    "form.shareBtn": "🔗 Deel met een vriend",
+    "form.shareOk": "Link gekopieerd naar klembord!",
+    "form.err.budget": "Voer een geldig bedrag in (€1 - €200.000).",
     "footer.copyright": "© 2026 KRYO-JAX. Ingenieursselectie van hardware."
   },
   ru: {
@@ -204,6 +210,9 @@ const translations = {
     "form.err.db": "Ошибка отправки. Попробуйте еще раз.",
     "form.tgBtn": "Продублировать в Telegram",
     "form.tgSub": "Нажмите, чтобы открыть чат с готовым сообщением",
+    "form.shareBtn": "🔗 Поделиться с другом",
+    "form.shareOk": "Ссылка скопирована в буфер обмена!",
+    "form.err.budget": "Укажите реальную сумму (от €1 до €200 000).",
     "footer.copyright": "© 2026 KRYO-JAX. Инженерный подбор техники."
   }
 };
@@ -286,6 +295,61 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitBtn = document.getElementById('submitBtn');
   const btnText = submitBtn.querySelector('.btn-text');
   const btnSpinner = document.getElementById('btnSpinner');
+  const shareBtn = document.getElementById('shareBtn');
+
+  // 4. Восстановление черновика
+  const savedDraft = localStorage.getItem('kryojax_draft');
+  if (savedDraft && form) {
+    const draft = JSON.parse(savedDraft);
+    if (draft.category) document.getElementById('categorySelect').value = draft.category;
+    if (draft.budget) document.getElementById('budgetInput').value = draft.budget;
+    if (draft.tasks) document.getElementById('tasksInput').value = draft.tasks;
+    if (draft.email) document.getElementById('emailInput').value = draft.email;
+    if (draft.telegram) document.getElementById('telegramInput').value = draft.telegram;
+  }
+
+  // Сохранение черновика при вводе
+  if (form) {
+    form.addEventListener('input', () => {
+      const draft = {
+        category: document.getElementById('categorySelect').value,
+        budget: document.getElementById('budgetInput').value,
+        tasks: document.getElementById('tasksInput').value,
+        email: document.getElementById('emailInput').value,
+        telegram: document.getElementById('telegramInput').value
+      };
+      localStorage.setItem('kryojax_draft', JSON.stringify(draft));
+    });
+  }
+
+  // 5. Кнопка "Поделиться"
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const currentLang = localStorage.getItem('kryojax_lang') || 'nl';
+      const shareData = {
+        title: 'KRYO-JAX — Hardware Selection',
+        text: 'Kies de juiste hardware met KRYO-JAX!',
+        url: window.location.href
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch (err) {
+          console.log('Share canceled');
+        }
+      } else {
+        // Fallback: копирование ссылки
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          const originalText = shareBtn.textContent;
+          shareBtn.textContent = translations[currentLang]['form.shareOk'];
+          setTimeout(() => {
+            shareBtn.textContent = translations[currentLang]['form.shareBtn'];
+          }, 2500);
+        });
+      }
+    });
+  }
 
   if (form) {
     form.addEventListener('submit', async (e) => {
@@ -293,11 +357,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const currentLang = localStorage.getItem('kryojax_lang') || 'nl';
 
+      // 3. Защита от спама (Honeypot)
+      const honeypot = document.getElementById('websiteInput').value;
+      if (honeypot) {
+        // Если бот заполнил скрытое поле — тихо "успешно" завершаем
+        formMsg.textContent = translations[currentLang]['form.ok'];
+        formMsg.className = 'form-msg ok';
+        return;
+      }
+
       const category = document.getElementById('categorySelect').value;
-      const budget = document.getElementById('budgetInput').value.trim();
+      let budget = document.getElementById('budgetInput').value.trim();
       const tasks = document.getElementById('tasksInput').value.trim();
-      const email = document.getElementById('emailInput').value.trim();
-      const telegram = document.getElementById('telegramInput').value.trim();
+      let email = document.getElementById('emailInput').value.trim();
+      let telegram = document.getElementById('telegramInput').value.trim();
+
+      // 1. Валидация бюджета (от 1 до 200 000)
+      const budgetNum = parseFloat(budget.replace(/[^0-9.,]/g, '').replace(',', '.'));
+      if (isNaN(budgetNum) || budgetNum < 1 || budgetNum > 200000) {
+        formMsg.textContent = translations[currentLang]['form.err.budget'];
+        formMsg.className = 'form-msg err';
+        return;
+      }
 
       if (!category || !budget) {
         formMsg.textContent = currentLang === 'ru' ? 'Выберите тип и укажите бюджет.' : 
@@ -310,6 +391,15 @@ document.addEventListener('DOMContentLoaded', () => {
         formMsg.textContent = translations[currentLang]['form.err.contact'];
         formMsg.className = 'form-msg err';
         return;
+      }
+
+      // 2. Умная маска Telegram
+      if (telegram) {
+        if (telegram.includes('t.me/')) {
+          telegram = '@' + telegram.split('t.me/')[1].split('/')[0].split('?')[0];
+        } else if (!telegram.startsWith('@')) {
+          telegram = '@' + telegram;
+        }
       }
 
       submitBtn.disabled = true;
@@ -336,6 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formMsg.textContent = translations[currentLang]['form.ok'];
         formMsg.className = 'form-msg ok';
 
+        // Формирование текста для Telegram
         const tgMessage = `Привет! Заявка с сайта KRYO-JAX.\n\n` +
                           `Устройство: ${category}\n` +
                           `Бюджет: ${budget}\n` +
@@ -347,6 +438,9 @@ document.addEventListener('DOMContentLoaded', () => {
         tgLink.href = `https://t.me/${TELEGRAM_USERNAME}?text=${encodedMsg}`;
 
         successBlock.style.display = 'block';
+        
+        // Очищаем черновик после успешной отправки
+        localStorage.removeItem('kryojax_draft');
         
         setTimeout(() => {
           form.reset();
