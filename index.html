@@ -20,123 +20,128 @@
 
   <!-- ГЛАВНАЯ СТРАНИЦА -->
   <div id="mainSite">
-    <div class="preview-bar">
-      <span data-i18n="bar.mode">Thema:</span>
-      <button id="mode-kryo" class="active" onclick="setTheme('kryo')">Kryo Ice ❄️</button>
-      <button id="mode-overclock" onclick="setTheme('overclock')">Overclock ⚡</button>
-    </div>
-
-    <header>
-      <div class="container nav-wrap">
+    <!-- НОВАЯ ШИРОКАЯ ШАПКА -->
+    <header class="site-header">
+      <div class="header-inner">
         <a href="#" class="logo">
-          <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
             <polygon points="32,4 57,18 57,46 32,60 7,46 7,18" stroke="currentColor" stroke-width="4" style="color: var(--accent)" />
             <text x="32" y="38" text-anchor="middle" fill="#f1f5f9" font-size="16" font-weight="800" font-family="monospace">KJ</text>
           </svg>
           <span class="logo-text">KRYO-JAX</span>
         </a>
 
-        <div class="nav-right">
-          <div class="status-indicator">
-            <span class="status-dot"></span>
-            <span data-i18n="nav.online">Online</span>
-          </div>
+        <div class="header-right">
           <div class="lang-switch">
             <button onclick="setLang('en')" id="lang-en">EN</button>
             <button onclick="setLang('nl')" id="lang-nl" class="active">NL</button>
             <button onclick="setLang('ru')" id="lang-ru">RU</button>
           </div>
-          <a href="#order" class="btn btn-primary" data-i18n="nav.cta">Hardware kiezen</a>
+          
+          <a href="#order" class="btn btn-primary" style="padding: 8px 16px; font-size: 13px;" data-i18n="nav.cta">Hardware kiezen</a>
+          
+          <!-- Админка в правом верхнем углу -->
+          <button id="adminTrigger" class="header-admin-btn" title="Admin Panel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
         </div>
       </div>
     </header>
 
-    <main class="container">
+    <div class="preview-bar">
+      <span data-i18n="bar.mode">Thema:</span>
+      <button id="mode-kryo" class="active" onclick="setTheme('kryo')">Kryo Ice ❄️</button>
+      <button id="mode-overclock" onclick="setTheme('overclock')">Overclock ⚡</button>
+    </div>
+
+    <main>
       <!-- HERO -->
-      <section class="hero">
-        <div>
+      <section class="hero container-wide">
+        <div class="hero-content">
           <span class="kicker" data-i18n="hero.kicker">KRYO-JAX // HARDWARE TERMINAL</span>
-          <h1 data-i18n-html="hero.title">Koude berekening en <span>maximaal</span> vermogen zonder te veel te betalen</h1>
-          <p data-i18n="hero.subtitle">Directe selectie van custom pc's, laptops en smartphones voor jouw taken en budget.</p>
+          <h1 data-i18n-html="hero.title">Холодный расчет и <span>максимум</span> мощности без переплат</h1>
+          <p data-i18n="hero.subtitle">Прямой подбор кастомных ПК, ноутбуков и смартфонов под твои задачи и бюджет.</p>
           <div class="hero-actions">
-            <a href="#order" class="btn btn-primary" data-i18n="hero.cta1">Start selectie</a>
-            <a href="#directions" class="btn btn-outline" data-i18n="hero.cta2">Selectiemodules</a>
+            <a href="#order" class="btn btn-primary" data-i18n="hero.cta1">Запустить подбор</a>
+            <a href="#directions" class="btn btn-outline" data-i18n="hero.cta2">Модули подбора</a>
           </div>
         </div>
-        <div class="reactor-card">
-          <div class="scanner"></div>
-          <svg width="120" height="120" viewBox="0 0 64 64" fill="none">
-            <polygon points="32,4 57,18 57,46 32,60 7,46 7,18" stroke="currentColor" stroke-width="3" fill="rgba(255,255,255,0.02)" style="color: var(--accent)" />
-            <polygon points="32,14 48,23 48,41 32,50 16,41 16,23" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" style="color: var(--accent); opacity: 0.85" />
-            <text x="32" y="37" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="800" font-family="monospace" letter-spacing="1">KJ</text>
-          </svg>
-          <div style="margin-top: 14px; font-weight: 800; letter-spacing: 0.1em; font-family: 'Space Mono', monospace;">KRYO-JAX</div>
+        <!-- Анимированная картинка слева (смещена) -->
+        <div class="hero-visual">
+           <div class="reactor-card">
+            <div class="scanner"></div>
+            <svg width="120" height="120" viewBox="0 0 64 64" fill="none">
+              <polygon points="32,4 57,18 57,46 32,60 7,46 7,18" stroke="currentColor" stroke-width="3" fill="rgba(255,255,255,0.02)" style="color: var(--accent)" />
+              <polygon points="32,14 48,23 48,41 32,50 16,41 16,23" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" style="color: var(--accent); opacity: 0.85" />
+              <text x="32" y="37" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="800" font-family="monospace" letter-spacing="1">KJ</text>
+            </svg>
+            <div style="margin-top: 14px; font-weight: 800; letter-spacing: 0.1em; font-family: 'Space Mono', monospace;">KRYO-JAX</div>
+          </div>
         </div>
       </section>
 
-      <!-- СЕКЦИЯ KRYO-X PRESENTATION -->
-      <section id="enterprise" style="padding: 80px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+      <!-- СЕКЦИЯ KRYO-X (Широкая сетка, без размытия) -->
+      <section id="enterprise" class="enterprise-section">
         <div class="enterprise-grid">
           
-          <!-- Левая часть: Текст-презентация -->
-          <div>
+          <!-- Левая часть: Текст -->
+          <div class="enterprise-text">
             <span class="kicker" style="border-color: #ff5e00; color: #ff5e00; background: rgba(255, 94, 0, 0.1);">KRYO-X // PRESENTATION</span>
-            <h2 style="font-size: clamp(32px, 4vw, 48px); font-weight: 800; line-height: 1.1; margin-bottom: 20px;">
+            <h2 class="enterprise-title">
               Не просто техника.<br>
-              <span style="color: #ff5e00; text-shadow: 0 0 20px rgba(255, 94, 0, 0.4);">Единая экосистема.</span>
+              <span style="color: #ff5e00;">Единая экосистема.</span>
             </h2>
-            <p style="font-size: 16px; color: var(--text-muted); margin-bottom: 30px; line-height: 1.6;">
+            <p class="enterprise-desc">
               Мы не просто собираем ПК. Мы создаем бесшовную экосистему, где смартфон, ноутбук и рабочая станция работают как единый организм. 
               Максимальная производительность, синхронизация задач и холодный расчет в каждой детали.
             </p>
 
-            <!-- Преимущества экосистемы -->
-            <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;">
-              <div style="display: flex; align-items: center; gap: 15px;">
-                <div style="width: 40px; height: 40px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
+            <!-- Преимущества -->
+            <div class="enterprise-features">
+              <div class="feature-item">
+                <div class="feature-icon">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 </div>
                 <div>
-                  <div style="font-weight: 700; font-size: 15px;">Единая мощность</div>
-                  <div style="font-size: 13px; color: var(--text-muted);">Синхронизация задач между всеми устройствами</div>
+                  <div class="feature-title">Единая мощность</div>
+                  <div class="feature-sub">Синхронизация задач между всеми устройствами</div>
                 </div>
               </div>
 
-              <div style="display: flex; align-items: center; gap: 15px;">
-                <div style="width: 40px; height: 40px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
+              <div class="feature-item">
+                <div class="feature-icon">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                 </div>
                 <div>
-                  <div style="font-weight: 700; font-size: 15px;">Экономия времени</div>
-                  <div style="font-size: 13px; color: var(--text-muted);">Настройка и подбор всего сетапа в одном месте</div>
+                  <div class="feature-title">Экономия времени</div>
+                  <div class="feature-sub">Настройка и подбор всего сетапа в одном месте</div>
                 </div>
               </div>
 
-              <div style="display: flex; align-items: center; gap: 15px;">
-                <div style="width: 40px; height: 40px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
+              <div class="feature-item">
+                <div class="feature-icon">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </div>
                 <div>
-                  <div style="font-weight: 700; font-size: 15px;">Гарантия совместимости</div>
-                  <div style="font-size: 13px; color: var(--text-muted);">Все устройства идеально работают друг с другом</div>
+                  <div class="feature-title">Гарантия совместимости</div>
+                  <div class="feature-sub">Все устройства идеально работают друг с другом</div>
                 </div>
               </div>
             </div>
 
-            <a href="#order" class="btn btn-primary" style="background: #ff5e00; box-shadow: 0 8px 24px rgba(255, 94, 0, 0.35);">Собрать свой сетап</a>
+            <a href="#order" class="btn btn-primary" style="background: #ff5e00; box-shadow: 0 8px 24px rgba(255, 94, 0, 0.35); margin-top: 20px;">Собрать свой сетап</a>
           </div>
 
-          <!-- Правая часть: Встроенный визуал (БЕЗ ЦЕНЫ) -->
-          <div class="integrated-visual">
-            <div class="visual-glow"></div>
-            <img src="server.png" alt="KRYO-JAX Ecosystem" class="bg-integrated-img">
+          <!-- Правая часть: Четкая картинка -->
+          <div class="enterprise-visual">
+            <img src="server.png" alt="KRYO-JAX Ecosystem" class="enterprise-img">
           </div>
           
         </div>
       </section>
 
       <!-- ОТЗЫВЫ -->
-      <section id="reviews">
+      <section id="reviews" class="container-wide">
         <div class="section-head">
           <h2 data-i18n="reviews.title">Отзывы клиентов</h2>
           <p data-i18n="reviews.subtitle">Реальные истории тех, кто уже сэкономил.</p>
@@ -148,23 +153,23 @@
       </section>
 
       <!-- ФОРМА -->
-      <section id="order">
+      <section id="order" class="container-wide">
         <div class="order-box">
           <div>
             <span class="kicker" data-i18n="form.kicker">JACK IN // REQUEST</span>
-            <h2 data-i18n="form.title">Aansluiten bij selectie</h2>
-            <p data-i18n="form.subtitle">Kies het type toestel, geef je budget en contact op.</p>
+            <h2 data-i18n="form.title">Подключиться к подбору</h2>
+            <p data-i18n="form.subtitle">Выбери тип устройства, укажи бюджет и свой контакт — подготовим конфигурацию.</p>
           </div>
           <form class="form-group" id="leadForm" novalidate>
             <select name="category" id="categorySelect" required>
-              <option value="" data-i18n="form.select">Kies type toestel</option>
-              <option value="pc" data-i18n="form.optPC">Desktop pc / Build</option>
-              <option value="laptop" data-i18n="form.optLaptop">Laptop</option>
-              <option value="phone" data-i18n="form.optPhone">Smartphone</option>
-              <option value="combo" data-i18n="form.optCombo">Complete setup</option>
+              <option value="" data-i18n="form.select">Выбери тип устройства</option>
+              <option value="pc" data-i18n="form.optPC">Стационарный ПК / Сборка</option>
+              <option value="laptop" data-i18n="form.optLaptop">Ноутбук</option>
+              <option value="phone" data-i18n="form.optPhone">Смартфон</option>
+              <option value="combo" data-i18n="form.optCombo">Комплексный сетап</option>
             </select>
             <select name="budget" id="budgetInput" required>
-              <option value="" data-i18n="form.budgetSelect">Kies je budget</option>
+              <option value="" data-i18n="form.budgetSelect">Выберите бюджет</option>
               <option value="100_300">€100 – €300</option>
               <option value="300_500">€300 – €500</option>
               <option value="500_800">€500 – €800</option>
@@ -177,31 +182,28 @@
               <option value="custom" data-i18n="form.budgetCustom">Своя сумма</option>
             </select>
             <input type="number" id="customBudgetInput" placeholder="Введите сумму в €" min="1" max="200000" style="display: none;" />
-            <textarea id="tasksInput" rows="3" placeholder="Taken voor de hardware..."></textarea>
+            <textarea id="tasksInput" rows="3" placeholder="Задачи для техники..."></textarea>
             <input type="email" id="emailInput" placeholder="E-mailadres (optioneel)" />
             <input type="text" id="telegramInput" placeholder="Telegram @username (optioneel)" />
             <button type="submit" class="btn btn-primary" id="submitBtn">
-              <span class="btn-text" data-i18n="form.submit">Verstuur aanvraag</span>
+              <span class="btn-text" data-i18n="form.submit">Отправить запрос</span>
             </button>
             <div id="formMsg" class="form-msg"></div>
           </form>
         </div>
       </section>
 
-      <footer>
+      <footer class="container-wide">
         <div data-i18n="footer.copyright">© 2026 KRYO-JAX. Инженерный подбор техники.</div>
         <div class="footer-links">
           <a href="mailto:biznesbelgia@gmail.com" class="footer-icon">Email</a>
           <a href="https://t.me/Major4ik2024" target="_blank" class="footer-icon">Telegram</a>
-          <button id="adminTrigger" class="footer-icon" title="Admin" style="opacity: 0.3; border: none; background: transparent; cursor: pointer;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-          </button>
         </div>
       </footer>
     </main>
   </div>
 
-  <!-- АДМИНКА -->
+  <!-- АДМИНКА (Скрытая) -->
   <div id="adminApp" style="display: none; flex-direction: column; min-height: 100vh; background: var(--bg-main);">
     <header class="admin-header">
       <div class="admin-header-left">
@@ -328,7 +330,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНЫЕ ОКНА -->
+  <!-- МОДАЛЬНЫЕ ОКНА (Вход/Регистрация) -->
   <div id="loginModal" class="modal-overlay" style="display: none;">
     <div class="modal-box">
       <div class="modal-header">
