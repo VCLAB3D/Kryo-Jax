@@ -4,6 +4,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isSubmitting = false;
 
+// ПОЛНЫЙ СЛОВАРЬ ПЕРЕВОДОВ (RU)
 const translations = {
   ru: {
     "bar.mode": "Режим:", "nav.online": "Онлайн", "nav.cta": "Подобрать железо",
@@ -28,15 +29,30 @@ const translations = {
 };
 
 function setLang(lang) {
-  localStorage.setItem('kryojax_lang', 'ru');
+  localStorage.setItem('kryojax_lang', 'ru'); // Принудительно ставим русский
+  
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (translations['ru'] && translations['ru'][key]) el.textContent = translations['ru'][key];
+    if (translations['ru'] && translations['ru'][key]) {
+      el.textContent = translations['ru'][key];
+    }
   });
+
   document.querySelectorAll('[data-i18n-html]').forEach(el => {
     const key = el.getAttribute('data-i18n-html');
-    if (translations['ru'] && translations['ru'][key]) el.innerHTML = translations['ru'][key];
+    if (translations['ru'] && translations['ru'][key]) {
+      el.innerHTML = translations['ru'][key];
+    }
   });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (translations['ru'] && translations['ru'][key]) {
+      el.placeholder = translations['ru'][key];
+    }
+  });
+
+  document.documentElement.lang = 'ru';
 }
 
 function setTheme(mode) {
@@ -54,11 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
   setLang('ru');
   setTheme(localStorage.getItem('kryojax_theme') || 'kryo');
 
+  // Загрузка отзывов
   const reviewsList = document.getElementById('reviewsList');
-  const openReviewFormBtn = document.getElementById('openReviewFormBtn');
-  const reviewModal = document.getElementById('reviewModal');
-  const reviewForm = document.getElementById('reviewForm');
-
   if (reviewsList) {
     async function loadReviews() {
       const { data, error } = await supabaseClient.from('reviews').select('*').eq('is_approved', true).order('created_at', { ascending: false }).limit(3);
@@ -78,29 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     loadReviews();
-
-    if (openReviewFormBtn) openReviewFormBtn.addEventListener('click', () => { reviewModal.style.display = 'flex'; });
-
-    if (reviewForm) {
-      reviewForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = document.getElementById('reviewName').value.trim();
-        const text = document.getElementById('reviewText').value.trim();
-        const rating = parseInt(document.getElementById('reviewRating').value);
-        const msg = document.getElementById('reviewMsg');
-        const btn = document.getElementById('submitReviewBtn');
-
-        btn.disabled = true;
-        msg.textContent = 'Отправка...';
-        const { error } = await supabaseClient.from('reviews').insert([{ name, text, rating }]);
-
-        if (error) { msg.textContent = 'Ошибка: ' + error.message; msg.className = 'form-msg err'; } 
-        else { msg.textContent = 'Спасибо! Отзыв на модерации.'; msg.className = 'form-msg ok'; reviewForm.reset(); setTimeout(() => { reviewModal.style.display = 'none'; msg.textContent = ''; }, 2000); }
-        btn.disabled = false;
-      });
-    }
   }
 
+  // Обработка формы
   const form = document.getElementById('leadForm');
   const budgetSelect = document.getElementById('budgetInput');
   const customBudgetInput = document.getElementById('customBudgetInput');
