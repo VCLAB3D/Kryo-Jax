@@ -2,14 +2,9 @@ let allLeads = [];
 let currentLeadId = null;
 let isRegisterMode = false;
 
-// УБРАНА АВТО-ПРОВЕРКА СЕССИИ (чтобы не выкидывало при обновлении)
 document.addEventListener('DOMContentLoaded', async () => {
-  // const { data: { session } } = await supabaseClient.auth.getSession();
-  // if (session) { 
-  //   document.getElementById('mainSite').style.display = 'none'; 
-  //   document.getElementById('adminApp').style.display = 'flex'; 
-  //   loadAdminLeads(); 
-  // }
+  // При загрузке страницы НЕ открываем админку автоматически. 
+  // Просто проверяем сессию, чтобы при клике на шестеренку сразу пустить внутрь.
 
   const authForm = document.getElementById('adminAuthForm');
   if (authForm) {
