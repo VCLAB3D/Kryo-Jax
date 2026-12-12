@@ -4,7 +4,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isSubmitting = false;
 
-// ПОЛНЫЙ СЛОВАРЬ ПЕРЕВОДОВ (RU)
+// СЛОВАРИ ПЕРЕВОДОВ
 const translations = {
   ru: {
     "bar.mode": "Режим:", "nav.online": "Онлайн", "nav.cta": "Подобрать железо",
@@ -29,7 +29,7 @@ const translations = {
 };
 
 function setLang(lang) {
-  localStorage.setItem('kryojax_lang', 'ru'); // Принудительно ставим русский
+  localStorage.setItem('kryojax_lang', 'ru');
   
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
@@ -70,7 +70,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setLang('ru');
   setTheme(localStorage.getItem('kryojax_theme') || 'kryo');
 
-  // Загрузка отзывов
   const reviewsList = document.getElementById('reviewsList');
   if (reviewsList) {
     async function loadReviews() {
@@ -93,7 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
     loadReviews();
   }
 
-  // Обработка формы
   const form = document.getElementById('leadForm');
   const budgetSelect = document.getElementById('budgetInput');
   const customBudgetInput = document.getElementById('customBudgetInput');
