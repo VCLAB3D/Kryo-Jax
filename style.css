@@ -59,7 +59,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   padding: 15px 0;
 }
 .header-inner {
-  max-width: 1400px;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 0 30px;
   display: flex;
@@ -104,7 +104,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .preview-bar button.active { background: var(--accent); color: #06090e; border-color: var(--accent); }
 
 /* Контейнеры */
-.container-wide { max-width: 1400px; margin: 0 auto; padding: 0 30px; }
+.container-wide { max-width: 1600px; margin: 0 auto; padding: 0 30px; }
 
 /* Кнопки */
 .btn {
@@ -117,39 +117,64 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--border); }
 .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
-/* HERO (Новая сетка: картинка слева) */
+/* HERO: Левая колонка (Карточка + Текст) и Правая (Картинка) */
 .hero-section {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 80vh;
+  grid-template-columns: 45% 55%;
+  min-height: 85vh;
   align-items: center;
   max-width: 1600px;
   margin: 0 auto;
+  padding: 40px 30px;
+  gap: 20px;
 }
-.hero-visual-left {
+
+/* Левая колонка: Карточка сверху, текст снизу */
+.hero-left {
   display: flex;
-  justify-content: flex-start; /* Прижимаем к левой стенке */
-  padding-left: 0; /* Убираем отступ слева */
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 30px;
 }
-.hero-image {
+
+/* Анимированная карточка */
+.reactor-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px;
+  padding: 30px; text-align: center; position: relative; width: 100%; max-width: 320px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); overflow: hidden;
+}
+.scanner { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.6; animation: scan 3s linear infinite; z-index: 1; }
+@keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+/* Текст */
+.hero-text {
   width: 100%;
-  max-width: 900px;
-  height: auto;
-  display: block;
-  object-fit: cover;
 }
-.hero-content-right {
-  padding: 40px 60px 40px 20px;
-}
-.hero-content-right h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.1; font-weight: 800; margin-bottom: 20px; }
-.hero-content-right h1 span { color: var(--accent); text-shadow: 0 0 24px var(--accent-glow); }
-.hero-content-right p { font-size: 18px; color: var(--text-muted); margin-bottom: 32px; }
+.hero-text h1 { font-size: clamp(36px, 4vw, 56px); line-height: 1.1; font-weight: 800; margin-bottom: 20px; }
+.hero-text h1 span { color: var(--accent); text-shadow: 0 0 24px var(--accent-glow); }
+.hero-text p { font-size: 18px; color: var(--text-muted); margin-bottom: 32px; line-height: 1.6; }
 .hero-actions { display: flex; gap: 14px; }
 
 .kicker {
   display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-glow);
   padding: 6px 12px; border-radius: 6px; margin-bottom: 20px; font-family: 'Space Mono', monospace;
+}
+
+/* Правая колонка: Картинка с растворенными краями */
+.hero-right {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 20px;
+}
+
+.hero-image {
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  object-fit: contain;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 65%, transparent 95%);
+  mask-image: radial-gradient(ellipse at center, black 65%, transparent 95%);
 }
 
 /* СЕКЦИЯ KRYO-X (Растянута на всю ширину) */
@@ -318,10 +343,10 @@ tr:hover { background: var(--bg-card); }
 
 /* Адаптивность */
 @media (max-width: 1024px) {
-  .hero-section { grid-template-columns: 1fr; }
-  .hero-visual-left { justify-content: center; margin-bottom: 40px; }
-  .hero-content-right { padding: 0 30px; text-align: center; }
-  .hero-actions { justify-content: center; }
+  .hero-section { grid-template-columns: 1fr; text-align: center; }
+  .hero-left { align-items: center; }
+  .hero-right { justify-content: center; padding-right: 0; margin-top: 40px; }
+  .hero-image { mask-image: none; -webkit-mask-image: none; }
   .enterprise-features-row { flex-direction: column; }
 }
 
