@@ -6,27 +6,20 @@ let currentLeadId = null;
 let isRegisterMode = false;
 
 // ==========================================
-// 2. АВТОРИЗАЦИЯ (ВХОД/РЕГИСТРАЦИЯ)
+// 2. ПРОВЕРКА СЕССИИ ПРИ ЗАГРУЗКЕ (Авто-вход)
 // ==========================================
-window.switchAuthTab = function(mode) {
-  isRegisterMode = mode === 'register';
-  const title = document.getElementById('authModalTitle');
-  const btn = document.getElementById('adminAuthBtn');
-  const tabLogin = document.getElementById('tabLogin');
-  const tabRegister = document.getElementById('tabRegister');
-
-  if (title) title.textContent = isRegisterMode ? 'Регистрация' : 'Вход в админку';
-  if (btn) btn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
+document.addEventListener('DOMContentLoaded', async () => {
+  // Проверяем, есть ли активная сессия в Supabase
+  const { data: { session } } = await supabaseClient.auth.getSession();
   
-  if (tabRegister && tabLogin) {
-    tabRegister.style.borderBottomColor = isRegisterMode ? 'var(--accent)' : 'transparent';
-    tabRegister.style.color = isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
-    tabLogin.style.borderBottomColor = !isRegisterMode ? 'var(--accent)' : 'transparent';
-    tabLogin.style.color = !isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
+  if (session) {
+    // Если сессия есть, сразу открываем админку
+    document.getElementById('mainSite').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'flex';
+    loadAdminLeads();
   }
-};
 
-document.addEventListener('DOMContentLoaded', () => {
+  // Обработка формы входа
   const authForm = document.getElementById('adminAuthForm');
   if (authForm) {
     authForm.addEventListener('submit', async (e) => {
@@ -49,7 +42,11 @@ document.addEventListener('DOMContentLoaded', () => {
           const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
           document.getElementById('loginModal').style.display = 'none';
-          openAdminPanel();
+          
+          // Открываем админку после входа
+          document.getElementById('mainSite').style.display = 'none';
+          document.getElementById('adminApp').style.display = 'flex';
+          loadAdminLeads();
         }
       } catch (error) {
         msg.textContent = error.message === 'Invalid login credentials' ? 'Неверный email или пароль' : error.message;
@@ -58,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Выход
+  // Кнопка Выход
   const logoutBtn = document.getElementById('adminLogoutBtn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', async () => {
@@ -72,21 +69,34 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('adminRefreshBtn')?.addEventListener('click', loadAdminLeads);
   document.getElementById('adminExportBtn')?.addEventListener('click', exportToCSV);
   document.getElementById('adminSearchInput')?.addEventListener('input', renderAdminTable);
-  
-  // Переключение видов
   document.getElementById('viewTableBtn')?.addEventListener('click', () => switchView('table'));
   document.getElementById('viewKanbanBtn')?.addEventListener('click', () => switchView('kanban'));
 });
 
 // ==========================================
-// 3. ОТКРЫТИЕ ПАНЕЛИ И ЗАГРУЗКА
+// 3. ПЕРЕКЛЮЧЕНИЕ ВХОДА/РЕГИСТРАЦИИ
 // ==========================================
-function openAdminPanel() {
-  document.getElementById('mainSite').style.display = 'none';
-  document.getElementById('adminApp').style.display = 'flex';
-  loadAdminLeads();
-}
+window.switchAuthTab = function(mode) {
+  isRegisterMode = mode === 'register';
+  const title = document.getElementById('authModalTitle');
+  const btn = document.getElementById('adminAuthBtn');
+  const tabLogin = document.getElementById('tabLogin');
+  const tabRegister = document.getElementById('tabRegister');
 
+  if (title) title.textContent = isRegisterMode ? 'Регистрация' : 'Вход в админку';
+  if (btn) btn.textContent = isRegisterMode ? 'Зарегистрироваться' : 'Войти';
+  
+  if (tabRegister && tabLogin) {
+    tabRegister.style.borderBottomColor = isRegisterMode ? 'var(--accent)' : 'transparent';
+    tabRegister.style.color = isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
+    tabLogin.style.borderBottomColor = !isRegisterMode ? 'var(--accent)' : 'transparent';
+    tabLogin.style.color = !isRegisterMode ? 'var(--accent)' : 'var(--text-muted)';
+  }
+};
+
+// ==========================================
+// 4. ЗАГРУЗКА И РЕНДЕР
+// ==========================================
 async function loadAdminLeads() {
   const body = document.getElementById('adminLeadsBody');
   body.innerHTML = '<tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr>';
@@ -104,9 +114,6 @@ async function loadAdminLeads() {
   updateDashboard();
 }
 
-// ==========================================
-// 4. ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ
-// ==========================================
 window.switchView = function(view) {
   const tableView = document.getElementById('tableView');
   const kanbanView = document.getElementById('kanbanView');
@@ -126,9 +133,6 @@ window.switchView = function(view) {
   }
 };
 
-// ==========================================
-// 5. РЕНДЕР ТАБЛИЦЫ И ДАШБОРДА
-// ==========================================
 function renderAdminTable() {
   const body = document.getElementById('adminLeadsBody');
   const searchQuery = document.getElementById('adminSearchInput')?.value.toLowerCase() || '';
@@ -166,30 +170,8 @@ function renderAdminTable() {
   });
 }
 
-function updateDashboard() {
-  const total = allLeads.length;
-  const newCount = allLeads.filter(l => !l.status || l.status === 'new').length;
-  const progressCount = allLeads.filter(l => l.status === 'in_progress').length;
-  const doneCount = allLeads.filter(l => l.status === 'done').length;
-
-  document.getElementById('statTotal').textContent = total;
-  document.getElementById('statNew').textContent = newCount;
-  document.getElementById('statProgress').textContent = progressCount;
-  document.getElementById('statDone').textContent = doneCount;
-
-  const badge = document.getElementById('newBadge');
-  if (badge) {
-    if (newCount > 0) {
-      badge.textContent = `${newCount} новых`;
-      badge.style.display = 'inline-block';
-    } else {
-      badge.style.display = 'none';
-    }
-  }
-}
-
 // ==========================================
-// 6. КАНБАН И DRAG & DROP
+// 5. КАНБАН И DRAG & DROP
 // ==========================================
 function renderKanban() {
   const cols = {
@@ -198,11 +180,11 @@ function renderKanban() {
     'done': document.getElementById('kanban-done')
   };
 
-  // Очищаем колонки
   Object.values(cols).forEach(col => { if(col) col.innerHTML = ''; });
 
   allLeads.forEach(lead => {
-    const status = lead.status || 'new';
+    let status = lead.status || 'new';
+    if (status !== 'new' && status !== 'in_progress' && status !== 'done') status = 'new'; // Защита от пустых статусов
     if (!cols[status]) return;
 
     const card = document.createElement('div');
@@ -210,7 +192,6 @@ function renderKanban() {
     card.draggable = true;
     card.dataset.id = lead.id;
     
-    // Логика Drag
     card.addEventListener('dragstart', (e) => {
       e.dataTransfer.setData('text/plain', lead.id);
       card.classList.add('dragging');
@@ -231,7 +212,6 @@ function renderKanban() {
   });
 }
 
-// Drag & Drop API
 window.allowDrop = function(ev) {
   ev.preventDefault();
 };
@@ -245,21 +225,19 @@ window.drop = async function(ev) {
 
   // Обновляем в базе
   const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', leadId);
-  
   if (error) return alert('Ошибка обновления статуса');
 
   // Обновляем локально
   const lead = allLeads.find(l => l.id == leadId);
   if (lead) lead.status = newStatus;
 
-  // Перерисовываем
   renderKanban();
   renderAdminTable();
   updateDashboard();
 };
 
 // ==========================================
-// 7. DRAWER (Выезжающая панель)
+// 6. DRAWER (Выезжающая панель)
 // ==========================================
 window.openDrawer = function(id) {
   const lead = allLeads.find(l => l.id === id);
@@ -307,7 +285,7 @@ window.copyToClipboard = function(elementId) {
 };
 
 // ==========================================
-// 8. ЭКСПОРТ В CSV
+// 7. ЭКСПОРТ В CSV
 // ==========================================
 function exportToCSV() {
   if (allLeads.length === 0) return alert('Нет данных для экспорта');
@@ -334,3 +312,17 @@ function exportToCSV() {
   link.download = `kryojax_leads_${new Date().toISOString().split('T')[0]}.csv`; 
   link.click();
 }
+
+// ==========================================
+// 8. ОБНОВЛЕНИЕ СТАТУСА ИЗ ТАБЛИЦЫ
+// ==========================================
+window.updateAdminStatus = async function(id, newStatus) {
+  const { error } = await supabaseClient.from('leads').update({ status: newStatus }).eq('id', id);
+  if (error) return alert('Ошибка: ' + error.message);
+  
+  const lead = allLeads.find(l => l.id === id);
+  if (lead) lead.status = newStatus;
+  
+  renderKanban();
+  updateDashboard();
+};
