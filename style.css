@@ -65,11 +65,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero-actions { display: flex; gap: 14px; }
 .kicker { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-glow); padding: 6px 12px; border-radius: 6px; margin-bottom: 20px; font-family: 'Space Mono', monospace; }
 
-/* Картинка прибита к правому верхнему углу */
+/* КАРТИНКА ПРИБИТА К ПРАВОЙ СТЕНКЕ */
 .hero-image-container {
   position: absolute;
   top: 0;
-  right: -30px; /* Выпирает за край экрана, чтобы быть вплотную к стене */
+  right: 0; /* Жестко к правому краю */
   width: 60%;
   z-index: 1;
   pointer-events: none;
