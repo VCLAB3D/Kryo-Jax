@@ -79,6 +79,82 @@
         <a href="#order" class="btn btn-primary enterprise-cta" style="background: #ff5e00; box-shadow: 0 8px 24px rgba(255, 94, 0, 0.35);">Собрать свой сетап</a>
       </div>
     </section>
+
+    <!-- БЛОК СТАТИСТИКИ -->
+    <section id="stats" style="padding: 60px 0; background: var(--bg-surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+      <div class="container-wide" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; text-align: center;">
+        <div>
+          <div style="font-size: 48px; font-weight: 800; font-family: 'Space Mono', monospace; color: var(--accent);">1 250+</div>
+          <div style="font-size: 16px; color: var(--text-muted); margin-top: 5px;">Подобранных сборок</div>
+        </div>
+        <div>
+          <div style="font-size: 48px; font-weight: 800; font-family: 'Space Mono', monospace; color: var(--accent);">€2.4M</div>
+          <div style="font-size: 16px; color: var(--text-muted); margin-top: 5px;">Сэкономлено клиентам</div>
+        </div>
+        <div>
+          <div style="font-size: 48px; font-weight: 800; font-family: 'Space Mono', monospace; color: var(--accent);">98%</div>
+          <div style="font-size: 16px; color: var(--text-muted); margin-top: 5px;">Довольных клиентов</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- БЛОК КАЛЬКУЛЯТОР -->
+    <section id="calculator" class="container-wide" style="padding: 80px 0;">
+      <div class="section-head">
+        <h2>Калькулятор экономии</h2>
+        <p>Узнайте, сколько вы можете сэкономить на подборе.</p>
+      </div>
+      <div style="max-width: 600px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 40px; text-align: center;">
+        <label style="display: block; font-size: 18px; font-weight: 600; margin-bottom: 15px;">Ваш бюджет: <span id="calcBudgetDisplay" style="color: var(--accent);">€1000</span></label>
+        <input type="range" id="calcSlider" min="300" max="5000" step="100" value="1000" style="width: 100%; height: 8px; border-radius: 5px; background: var(--border); outline: none; -webkit-appearance: none; cursor: pointer;">
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--text-muted);">
+          <span>€300</span><span>€5000</span>
+        </div>
+        <div style="margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--border);">
+          <div style="font-size: 16px; color: var(--text-muted);">В магазине вы бы потратили:</div>
+          <div id="calcShopPrice" style="font-size: 28px; font-weight: 800; font-family: 'Space Mono', monospace; text-decoration: line-through; color: var(--text-muted);">€1000</div>
+          <div style="font-size: 16px; color: var(--text-muted); margin-top: 15px;">С KRYO-JAX вы потратите:</div>
+          <div id="calcOurPrice" style="font-size: 36px; font-weight: 800; font-family: 'Space Mono', monospace; color: var(--success);">€850</div>
+          <div style="margin-top: 20px; font-size: 18px; font-weight: 700; color: var(--accent);">Ваша экономия: <span id="calcSavings">€150</span></div>
+        </div>
+        <a href="#order" class="btn btn-primary" style="margin-top: 30px; width: 100%;">Получить подбор</a>
+      </div>
+    </section>
+
+    <!-- БЛОК КЕЙСОВ -->
+    <section id="cases" class="container-wide" style="padding: 80px 0;">
+      <div class="section-head">
+        <h2>Наши кейсы</h2>
+        <p>Реальные сборки, которые мы подобрали.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div style="height: 200px; background: linear-gradient(45deg, #1e293b, #0f172a); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">Фото сборки</div>
+          <div style="padding: 20px;">
+            <h3 style="font-size: 18px; margin-bottom: 5px;">Игровой ПК для стримера</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">Бюджет: €1500 | Сэкономили: €200</p>
+            <a href="#order" class="btn btn-outline" style="width: 100%; font-size: 13px;">Хочу так же</a>
+          </div>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div style="height: 200px; background: linear-gradient(45deg, #1e293b, #0f172a); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">Фото сборки</div>
+          <div style="padding: 20px;">
+            <h3 style="font-size: 18px; margin-bottom: 5px;">Ноутбук для монтажа 4K</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">Бюджет: €2000 | Сэкономили: €350</p>
+            <a href="#order" class="btn btn-outline" style="width: 100%; font-size: 13px;">Хочу так же</a>
+          </div>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div style="height: 200px; background: linear-gradient(45deg, #1e293b, #0f172a); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">Фото сборки</div>
+          <div style="padding: 20px;">
+            <h3 style="font-size: 18px; margin-bottom: 5px;">Рабочая станция для 3D</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">Бюджет: €3000 | Сэкономили: €500</p>
+            <a href="#order" class="btn btn-outline" style="width: 100%; font-size: 13px;">Хочу так же</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="reviews" class="container-wide">
       <div class="section-head"><h2 data-i18n="reviews.title">Отзывы клиентов</h2><p data-i18n="reviews.subtitle">Реальные истории тех, кто уже сэкономил.</p></div>
       <div id="reviewsList" class="grid-3"></div>
