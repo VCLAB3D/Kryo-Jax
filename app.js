@@ -76,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setLang(localStorage.getItem('kryojax_lang') || 'ru');
   setTheme(localStorage.getItem('kryojax_theme') || 'kryo');
 
+  // --- ЗАГРУЗКА ОТЗЫВОВ ---
   const reviewsList = document.getElementById('reviewsList');
   if (reviewsList) {
     async function loadReviews() {
@@ -94,6 +95,48 @@ document.addEventListener('DOMContentLoaded', () => {
     loadReviews();
   }
 
+  // --- ОТПРАВКА ОТЗЫВА ---
+  const reviewForm = document.getElementById('reviewForm');
+  const reviewMsg = document.getElementById('reviewMsg');
+  if (reviewForm) {
+    reviewForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reviewName').value.trim();
+      const text = document.getElementById('reviewText').value.trim();
+      const rating = parseInt(document.getElementById('reviewRating').value);
+      const submitBtn = document.getElementById('submitReviewBtn');
+
+      if (!name || !text) {
+        reviewMsg.textContent = 'Заполните имя и текст отзыва.';
+        reviewMsg.className = 'form-msg err';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      reviewMsg.textContent = 'Отправка...';
+      reviewMsg.className = 'form-msg';
+
+      try {
+        const { error } = await supabaseClient.from('reviews').insert([{ name, text, rating }]).select('');
+        if (error) throw error;
+        reviewMsg.textContent = 'Спасибо! Отзыв отправлен на модерацию.';
+        reviewMsg.className = 'form-msg ok';
+        reviewForm.reset();
+        setTimeout(() => {
+          document.getElementById('reviewModal').style.display = 'none';
+          reviewMsg.textContent = '';
+        }, 2000);
+      } catch (error) {
+        console.error('Ошибка отзыва:', error);
+        reviewMsg.textContent = 'Ошибка: ' + error.message;
+        reviewMsg.className = 'form-msg err';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
+  // --- ФОРМА ЗАЯВКИ ---
   const form = document.getElementById('leadForm');
   const budgetSelect = document.getElementById('budgetInput');
   const customBudgetInput = document.getElementById('customBudgetInput');
@@ -130,15 +173,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // --- АДМИНКА ---
   document.getElementById('adminTrigger')?.addEventListener('click', () => {
     supabaseClient.auth.getSession().then(({ data: { session } }) => {
       if (session) {
         document.getElementById('mainSite').style.display = 'none';
         document.getElementById('adminApp').style.display = 'flex';
-        loadAdminLeads(); // Функция из admin.js
+        loadAdminLeads();
       } else {
         document.getElementById('loginModal').style.display = 'flex';
       }
     });
   });
+
+  // --- МОДАЛКА ОТЗЫВА ---
+  const openReviewFormBtn = document.getElementById('openReviewFormBtn');
+  const reviewModal = document.getElementById('reviewModal');
+  if (openReviewFormBtn && reviewModal) {
+    openReviewFormBtn.addEventListener('click', () => {
+      reviewModal.style.display = 'flex';
+    });
+  }
 });
