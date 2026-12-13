@@ -93,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     loadReviews();
+    window.loadReviews = loadReviews;
   }
 
   // --- ОТПРАВКА ОТЗЫВА ---
