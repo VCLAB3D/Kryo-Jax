@@ -214,22 +214,14 @@ function exportToCSV() {
   const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `kryojax_leads.csv`; link.click();
 }
 
-// --- АДМИН ОТЗЫВОВ ---
 async function loadAdminReviews() {
   const body = document.getElementById('adminReviewsBody');
   if (!body) return;
   body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr>';
-  
   const { data, error } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
-  
   if (error) { body.innerHTML = `<tr><td colspan="5" style="text-align:center; color: red;">Ошибка: ${error.message}</td></tr>`; return; }
-  
   body.innerHTML = '';
-  if (!data || data.length === 0) {
-    body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Нет отзывов</td></tr>';
-    return;
-  }
-
+  if (!data || data.length === 0) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Нет отзывов</td></tr>'; return; }
   data.forEach(review => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
@@ -249,14 +241,12 @@ async function loadAdminReviews() {
 window.approveReview = async function(id) {
   const { error } = await supabaseClient.from('reviews').update({ is_approved: true }).eq('id', id);
   if (error) return alert('Ошибка: ' + error.message);
-  loadAdminReviews();
-  if (typeof window.loadReviews === 'function') window.loadReviews();
+  loadAdminReviews(); if (typeof window.loadReviews === 'function') window.loadReviews();
 };
 
 window.deleteReview = async function(id) {
   if (!confirm('Удалить этот отзыв?')) return;
   const { error } = await supabaseClient.from('reviews').delete().eq('id', id);
   if (error) return alert('Ошибка: ' + error.message);
-  loadAdminReviews();
-  if (typeof window.loadReviews === 'function') window.loadReviews();
+  loadAdminReviews(); if (typeof window.loadReviews === 'function') window.loadReviews();
 };
