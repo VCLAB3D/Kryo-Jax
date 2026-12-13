@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setLang(localStorage.getItem('kryojax_lang') || 'ru');
   setTheme(localStorage.getItem('kryojax_theme') || 'kryo');
 
+  // --- ЗАГРУЗКА ОТЗЫВОВ ---
   const reviewsList = document.getElementById('reviewsList');
   if (reviewsList) {
     async function loadReviews() {
@@ -134,4 +135,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const openReviewFormBtn = document.getElementById('openReviewFormBtn');
   const reviewModal = document.getElementById('reviewModal');
   if (openReviewFormBtn && reviewModal) { openReviewFormBtn.addEventListener('click', () => { reviewModal.style.display = 'flex'; }); }
+
+  // --- ЛОГИКА КАЛЬКУЛЯТОРА ---
+  const calcSlider = document.getElementById('calcSlider');
+  const calcBudgetDisplay = document.getElementById('calcBudgetDisplay');
+  const calcShopPrice = document.getElementById('calcShopPrice');
+  const calcOurPrice = document.getElementById('calcOurPrice');
+  const calcSavings = document.getElementById('calcSavings');
+
+  if (calcSlider) {
+    calcSlider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value);
+      calcBudgetDisplay.textContent = `€${val}`;
+      calcShopPrice.textContent = `€${val}`;
+      const savings = Math.round(val * 0.15);
+      const ourPrice = val - savings;
+      calcOurPrice.textContent = `€${ourPrice}`;
+      calcSavings.textContent = `€${savings}`;
+    });
+  }
 });
