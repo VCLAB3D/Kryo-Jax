@@ -3,9 +3,6 @@ let currentLeadId = null;
 let isRegisterMode = false;
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // При загрузке страницы НЕ открываем админку автоматически. 
-  // Просто проверяем сессию, чтобы при клике на шестеренку сразу пустить внутрь.
-
   const authForm = document.getElementById('adminAuthForm');
   if (authForm) {
     authForm.addEventListener('submit', async (e) => {
@@ -37,6 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('adminSearchInput')?.addEventListener('input', renderAdminTable);
   document.getElementById('viewTableBtn')?.addEventListener('click', () => switchView('table'));
   document.getElementById('viewKanbanBtn')?.addEventListener('click', () => switchView('kanban'));
+  document.getElementById('viewReviewsBtn')?.addEventListener('click', () => switchView('reviews'));
 
   const addLeadForm = document.getElementById('addLeadForm');
   if (addLeadForm) {
@@ -74,15 +72,25 @@ async function loadAdminLeads() {
   if (error) { body.innerHTML = `<tr><td colspan="6" style="text-align:center; color: red;">Ошибка: ${error.message}</td></tr>`; return; }
   allLeads = data || [];
   renderAdminTable(); renderKanban(); updateDashboard();
+  loadAdminReviews();
 }
 
 window.switchView = function(view) {
   const tableView = document.getElementById('tableView');
   const kanbanView = document.getElementById('kanbanView');
+  const reviewsView = document.getElementById('reviewsView');
   const viewTableBtn = document.getElementById('viewTableBtn');
   const viewKanbanBtn = document.getElementById('viewKanbanBtn');
-  if (view === 'table') { tableView.style.display = 'block'; kanbanView.style.display = 'none'; viewTableBtn.classList.add('active'); viewKanbanBtn.classList.remove('active'); }
-  else { tableView.style.display = 'none'; kanbanView.style.display = 'flex'; viewTableBtn.classList.remove('active'); viewKanbanBtn.classList.add('active'); }
+  const viewReviewsBtn = document.getElementById('viewReviewsBtn');
+  const adminDashboard = document.getElementById('adminDashboard');
+  const adminControls = document.getElementById('adminControls');
+
+  tableView.style.display = 'none'; kanbanView.style.display = 'none'; reviewsView.style.display = 'none';
+  viewTableBtn.classList.remove('active'); viewKanbanBtn.classList.remove('active'); viewReviewsBtn.classList.remove('active');
+
+  if (view === 'table') { tableView.style.display = 'block'; adminDashboard.style.display = 'grid'; adminControls.style.display = 'flex'; viewTableBtn.classList.add('active'); }
+  else if (view === 'kanban') { kanbanView.style.display = 'flex'; adminDashboard.style.display = 'grid'; adminControls.style.display = 'flex'; viewKanbanBtn.classList.add('active'); }
+  else if (view === 'reviews') { reviewsView.style.display = 'block'; adminDashboard.style.display = 'none'; adminControls.style.display = 'none'; viewReviewsBtn.classList.add('active'); loadAdminReviews(); }
 };
 
 function renderAdminTable() {
@@ -205,3 +213,50 @@ function exportToCSV() {
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `kryojax_leads.csv`; link.click();
 }
+
+// --- АДМИН ОТЗЫВОВ ---
+async function loadAdminReviews() {
+  const body = document.getElementById('adminReviewsBody');
+  if (!body) return;
+  body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Загрузка...</td></tr>';
+  
+  const { data, error } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
+  
+  if (error) { body.innerHTML = `<tr><td colspan="5" style="text-align:center; color: red;">Ошибка: ${error.message}</td></tr>`; return; }
+  
+  body.innerHTML = '';
+  if (!data || data.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Нет отзывов</td></tr>';
+    return;
+  }
+
+  data.forEach(review => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td data-label="Имя">${review.name}</td>
+      <td data-label="Оценка">${'★'.repeat(review.rating)}</td>
+      <td data-label="Текст">${review.text}</td>
+      <td data-label="Статус">${review.is_approved ? '<span style="color:var(--success)">Одобрен</span>' : '<span style="color:var(--warning)">На модерации</span>'}</td>
+      <td data-label="Действия">
+        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px; color: var(--success);" onclick="approveReview(${review.id})">Одобрить</button>
+        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px; color: var(--error);" onclick="deleteReview(${review.id})">Удалить</button>
+      </td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+window.approveReview = async function(id) {
+  const { error } = await supabaseClient.from('reviews').update({ is_approved: true }).eq('id', id);
+  if (error) return alert('Ошибка: ' + error.message);
+  loadAdminReviews();
+  if (typeof window.loadReviews === 'function') window.loadReviews();
+};
+
+window.deleteReview = async function(id) {
+  if (!confirm('Удалить этот отзыв?')) return;
+  const { error } = await supabaseClient.from('reviews').delete().eq('id', id);
+  if (error) return alert('Ошибка: ' + error.message);
+  loadAdminReviews();
+  if (typeof window.loadReviews === 'function') window.loadReviews();
+};
